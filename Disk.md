@@ -189,6 +189,8 @@ btrfs subvolume snapshot <From> <Directory>
 
 ### 4.1.4. ✅️[ZFS](https://parsdev.com/blog/what-is-zfs)
 
+یک سیستم فایل پیشرفته و مدیر حجم (Volume Manager) یکپارچه است که برای مقیاس‌پذیری بالا و یکپارچگی داده‌ها طراحی شده است. *
+
 * نوعی فایل سیستم بر پایه «Block storage» که قابلیت پشتیبانی از snapshot و فضای فایلی(فایل سیستم) و فضای بلاکی(volume) را می‌دهد
 * پشتیبانی از انواع Raid ها و حتی ترکیبی را فراهم می‌سازد
 * اگر بخواهیم یک پول از چندین دیسک(حتی در سیستم‌های متفاوت یعنی jBod بسازیم) باید تنها روی یک سیستم عامل zfs نصب شود(اصطلاحا دو تا zfs همدیگر را نمی‌فهمند)
@@ -197,22 +199,112 @@ btrfs subvolume snapshot <From> <Directory>
     * هش هر فایل در بدو ذخیره بررسی میشو دو اگر موجود بود فقط ارجاع به قبلی می‌شود
 * قابلیت مدیریت RaidZ بدون نیاز به نرم‌افزار و سخت‌افزار
 * قابلیت فعال سازی محدودیت quota وجود دارد
+* ذخیره‌سازی استخری (Pooled Storage): مدیریت دیسک‌ها به صورت یک استخر (Pool) واحد به جای پارتیشن‌بندی سنتی و مجزا.
+* یکپارچگی داده‌ها (Data Integrity): استفاده از چک‌سام (Checksum) برای تمام داده‌ها و متادیتاها جهت تشخیص و اصلاح خودکار خرابی‌های خاموش داده (Bit rot).
+* کپی در هنگام نوشتن (Copy-on-Write - CoW): داده‌های جدید هرگز مستقیماً روی داده‌های قدیمی بازنویسی نمی‌شوند؛ بلکه در مکان جدیدی نوشته شده و سپس اشاره‌گرها به‌روز می‌شوند. این ویژگی پایه و اساس کارایی اسنپ‌شات‌ها در ZFS است
 
 #### 4.1.4.1. ❇️ Pool
 
 ```shell
 sudo zpool status -x   # بررسی وضعیت کلی و خطاهای احتمالی استخر
+sudo zpool create mypool raidz2 /dev/sdb /dev/sdc /dev/sdd /dev/sde
+zpool offline mypool /dev/sdb
+zpool get all mypool # مشاهده ویژگی‌های یک پول
+zpool add mypool /dev/sdf # افزودن یک دیسک به عنوان vDev جدید (افزایش ظرفیت)
+zpool add mypool mirror /dev/sdf /dev/sdg # افزودن Mirror به Pool موجود
+zpool add mypool raidz2 /dev/sdf /dev/sdg /dev/sdh /dev/sdi # افزودن RAID-Z به Pool
+zpool attach mypool /dev/sdb /dev/sdf # افزودن دیسک به Mirror موجود (گسترش Mirror)
+zpool detach mypool /dev/sdf # خارج کردن دیسک از Mirror (کاهش افزونگی)
+zpool remove mypool /dev/sdf # حذف کامل یک vDev از Pool (فقط در نسخه‌های جدید OpenZFS)
+zpool offline mypool /dev/sdb # خارج کردن موقت دیسک از سرویس (برای تست یا تعویض)
+zpool online mypool /dev/sdb # بازگرداندن دیسک به سرویس
+zpool replace mypool /dev/sdb /dev/sdf # جایگزینی دیسک معیوب با دیسک جدید
+zpool replace mypool /dev/sdb # جایگزینی خودکار (اگر دیسک جدید همان مسیر را دارد)
+
 ```
 
-#### 4.1.4.2. ❇️ Filesystem
+##### 4.1.4.2. ❇️ تعمیر و جایگزینی دیسک معیوب
 
+```shell
+zpool offline mypool /dev/sdb # خارج کردن دیسک
+zpool replace mypool /dev/sdb /dev/sdf # جایگزینی با دیسک جدید
+```
+
+##### 4.1.4.2. ❇️ Export - Import
+
+```shell
+zpool export mypool  غیرفعال‌سازی Pool برای انتقال به سیستم دیگر
+zpool import # مشاهده Poolهای قابل Import
+zpool import mypool # Import کردن Pool
+zpool import mypool newpool_name # Import با نام جدید
+zpool import -F mypool # Import Pool آسیب‌دیده (Force)
+
+```
+
+#### 4.1.4.2. ❇️ Filesystem (Dataset)
+
+* یک سیستم فایل سلسله‌مراتبی است که روی یک ZFS Pool ایجاد می‌شود.
+* به صورت پیش‌فرض در مسیری مشابه نام آن Mount می‌شود (مثلاً zpool1/data در مسیر /zpool1/data در دسترس خواهد بود).
+* ویژگی‌ها (Properties) مانند فشرده‌سازی (compression)، سهمیه (quota) و رزرو (reservation) را می‌توان به صورت مستقل برای هر Dataset تنظیم کرد. این ویژگی‌ها به صورت ارثی (Inherit) به زیرمجموعه‌ها (فرزندان) منتقل می‌شوند.
 * `recordsize=<size>`: size of one block that is tablize for files ---> default: `recordsize=128K`
-    *
     * اگر عدد زیاد تری در نظر بگیریم آنگاه مقدار متادیتای کمتری اشغال خواهد شد و اگر عدد آن را کم در نظر بگیریم مقدار متادیتای زیادی اشغال خواهد شد و درنتیحه حجم نهایی کاهش خواهد یافت
+    * 128K: پیش‌فرض و مناسب برای اکثر کاربردها
+    * 8K or 16K: مناسب برای دیتابیس‌ها
+    * 1M: مناسب برای فایل‌های بزرگ و Sequential I/O
+
+```shell
+zfs create pool1/dataset1
+zfs list
+zfs destroy mypool/dataset1 # حذف یک فایل سیستم یا دیتاست
+zfs rename mypool/dataset1 mypool/new_dataset1 # تغییر نام Dataset
+zfs rename mypool/dataset1 otherpool/dataset1 # تغییر نام و انتقال به Pool دیگر
+```
 
 #### 4.1.4.3. ❇️ volume
 
-#### 4.1.4.4. ❇️ Quota or Reserve
+* یک دستگاه بلوکی (Block Device) مجازی است که در داخل یک ZFS Pool ایجاد می‌شود.
+* برخلاف Filesystem که برای ذخیره ساختار درختی فایل استفاده می‌شود، zvol به عنوان یک دیسک خام (مانند /dev/zd0 یا /dev/zvol/pool1/vol1) به سیستم عامل معرفی می‌شود.
+* کاربردهای اصلی: ایجاد فضای Swap، ارائه دیسک برای ماشین‌های مجازی (مانند KVM/Proxmox)، یا استفاده به عنوان Target در سرویس‌های iSCSI.
+
+```shell
+zfs create -V 10G pool1/volume1
+zfs list
+```
+
+#### 4.1.4.4. ❇️ Snapshot
+
+* یک کپی فقط‌خواندنی (Read-Only) و لحظه‌ای (Point-in-Time) از یک Filesystem یا Volume است.
+* به لطف معماری Copy-on-Write، در لحظه ایجاد تقریباً هیچ فضای اضافی اشغال نمی‌کند و فقط زمانی که داده‌های اصلی تغییر کنند یا حذف شوند، فضای اشغال‌شده افزایش می‌یابد.
+* کاربردها: پشتیبان‌گیری سریع، بازگردانی سیستم به حالت قبل از تغییرات خطرناک
+* نکته: برای بازگردانی یا همان rollback، اسنپ‌شات‌های جدیدتر باید حذف شوند یا از گزینه -r استفاده گردد).
+* کلون کردن: ایجاد یک Dataset قابل نوشتن از روی اسنپ‌شات بدون کپی کردن داده‌ها
+
+```shell
+zfs snapshot pool1/dataset1@snap1 # Create
+zfs list -t snapshot # list
+zfs rollback pool1/dataset1@snap1 # Rollback
+zfs clone pool1/dataset1@snap1 pool1/new_dataset
+zfs list -t snapshot # نمایش ففط اسنپ‌شات‌ها
+zfs destroy mypool/dataset1@snap1 # حذف اسنپ‌شات
+```
+
+#### 4.1.4.5. ❇️ Properties
+
+```shell
+zfs get all mypool/dataset1 # مشاهده تمام ویژگی‌های یک دیتاست
+zfs get compression,quota,reservation mypool/dataset1 # مشاهده ویژگی‌های خاص
+zfs get -s local mypool/dataset1 # مشاهده فقط ویژگی‌هایی که مقدار پیش‌فرض ندارند
+zfs set refquota=8G mypool/dataset1 # تنظیم Refquota (فقط فضای خود Dataset، بدون فرزندان)
+zfs set refreservation=3G mypool/dataset1 # تنظیم Refreservation (رزرو فقط برای خود Dataset)
+zfs set dedup=on mypool/dataset1 # فعال‌سازی Deduplication (توجه: مصرف RAM بسیار بالا)
+zfs set recordsize=128K mypool/dataset1 # تنظیم Recordsize (انداد بلوک‌های داده)
+```
+
+```shell
+zpool get all mypool # مشاهده ویژگی‌های یک پول
+```
+
+##### 4.1.4.5.1. ❇️ Quota or Reserve
 
 * Quota: اعمال محدودیت در مثلا یک فایل سیستم
 * Reserve: جدا کردن مقدار فضا از پول برای مثلا یک فایل سیستم
@@ -220,13 +312,28 @@ sudo zpool status -x   # بررسی وضعیت کلی و خطاهای احتما
     * اگر مقدار میزان Quota و Reserve را یکسان داده باشیم آنگاه اگر بخواهیم حجم فضای ذخیره‌سازی را زیاد کنیم(مقدار فضای بیشتر اختصاص بدهیم) باید ابتدا فضای Quota را زیاد کنیم و بعد Reserve را زیاد کنیم و در غیر این صورت به ارور مواجه می‌شویم
     * اگر مقدار میزان Quota و Reserve را یکسان داده باشیم آنگاه اگر بخواهیم حجم فضای ذخیره‌سازی را کم کنیم(مقدار فضای کمتر اختصاص بدهیم) باید ابتدا فضای Reserve را کم کنیم و بعد Quota را کم کنیم و در غیر این صورت به ارور مواجه می‌شویم
 
-#### 4.1.4.5. ❇️ Raid
+```shell
+zfs set quota=10G mypool/dataset1      # تنظیم سهمیه (Quota) - حداکثر فضای قابل استفاده
+zfs set reservation=5G mypool/dataset1 # تنظیم رزرو (Reservation) - حداقل فضای تضمین‌شده
+```
+
+##### 4.1.4.5.2. ❇️ Raid
 
 * هنگام raid کردن فضای کل دیسک ها نباید مد نظر واقع شود و میزان حجم به نوع raid وابسته است
 * در هنگام Raid نمودن دستور `zpool list` برای نمایش مقدار حجم در دسترس یک پول‌ها کارایی درست ندارد و باید از دستور `zfs list` استفاده شود و حجم خالی پول از آن استخراج گردد
-* Raid5 --> raidz1
+* در ZFS، بر خلاف RAID سخت‌افزاری سنتی، Stripe Size به صورت پویا بر اساس اندازه داده‌های در حال نوشتن تنظیم می‌شود که از مشکل "Write Hole" (ناهمخوانی داده و parity پس از قطع برق) در RAID 5/6 سنتی جلوگیری می‌کند.
+* عملکرد (Performance) در RAID-Z برای نوشتن‌های کوچک و تصادفی (Small random writes) به دلیل سربار محاسبه Parity، کندتر از آرایش Mirror است.
+* ارتقای مستقیم یک vDev از RAID-Z1 به RAID-Z2 در نسخه‌های قدیمی ZFS ممکن نبود و نیاز به ساخت مجدد Pool داشت، هرچند در نسخه‌های جدیدتر OpenZFS قابلیت‌هایی برای گسترش اضافه شده است
 
-#### 4.1.4.6. ❇️ compression
+| نوع آرایش (Layout) | معادل سنتی       | تحمل خرابی دیسک       | توضیحات و کاربرد                                                                                                                                                |
+|:-------------------|:-----------------|:----------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Stripe**         | RAID 0           | ۰ دیسک                | داده‌ها بین دیسک‌ها پخش می‌شوند. بالاترین سرعت و ظرفیت، اما بدون افزونگی (Redundancy). با خرابی یک دیسک، کل Pool از بین می‌رود.                                 |
+| **Mirror**         | RAID 1           | n-1 دیسک (در یک گروه) | داده‌ها روی تمام دیسک‌های گروه کپی می‌شوند. بهترین عملکرد خواندن/نوشتن تصادفی و بالاترین ایمنی، اما ظرفیت مفید برابر با ظرفیت یک دیسک است.                      |
+| **RAID-Z1**        | RAID 5           | ۱ دیسک                | از یک دیسک برای Parity استفاده می‌کند. حداقل به ۳ دیسک نیاز دارد. ظرفیت مفید = (تعداد دیسک‌ها - ۱) × ظرفیت کوچک‌ترین دیسک [[34]].                               |
+| **RAID-Z2**        | RAID 6           | ۲ دیسک                | از دو دیسک برای Parity استفاده می‌کند. حداقل به ۴ دیسک نیاز دارد. تعادل عالی بین ایمنی و ظرفیت. ظرفیت مفید = (تعداد دیسک‌ها - ۲) × ظرفیت کوچک‌ترین دیسک [[34]]. |
+| **RAID-Z3**        | RAID 7 (غیررسمی) | ۳ دیسک                | از سه دیسک برای Parity استفاده می‌کند. حداقل به ۵ دیسک نیاز دارد. بالاترین ایمنی برای آرایه‌های بسیار بزرگ، اما سربار نوشتن (Write Penalty) بیشتری دارد [[34]]. |
+
+##### 4.1.4.5.3. ❇️ compression
 
 * compressratio: نسبت فشرده‌سازی (مثلاً ۱.۵ ایکس یعنی ۱.۵ برابر فشرده شده)
 * `compression=on` در نسخه‌های جدید «زد اف اس» سیستم به صورت خودکار همان lz4 را انتخاب می‌کند
@@ -240,20 +347,25 @@ sudo zpool status -x   # بررسی وضعیت کلی و خطاهای احتما
 zfs create -o compression=<lz4|on|off|gzip|gzip|gzip1......9|zle|...> pool_name/dataset_name
 zfs get compression     pool_name/dataset_name # بررسی اینکه چه الگوریتمی فعال است
 zfs get compressratio   pool_name/dataset_name # بررسی نسبت فشرده‌سازی
-zfs set compression=lz4 pool_name/dataset_name # فشرده‌سازی روی فایل‌سیستم‌های از قبل ساخته شده
+zfs set compression=lz4 pool_name/dataset_name # فعال‌سازی فشرده‌سازی روی فایل‌سیستم که از قبل ساخته شده (lz4 بهترین گزینه برای تعادل سرعت/حجم)
+
 ```
 
-#### 4.1.4.7. ❇️ mount
+##### 4.1.4.5.4. ❇️ mount
 
 ```shell
-sudo zfs unmount Poll1/FF3_Secure
-sudo zfs mount Poll1/FF3_Secure
 sudo zfs set canmount=off Pool1/FF3_Secure # جلوگیری قطعی از بارگذاری/مونت خودکار هنگام بوت
+sudo zfs set mountpoint=none mypool/dataset1 # غیرفعال کردن اتوماتیک Mount
+sudo zfs set mountpoint=/custom/path mypool/dataset1 # تغییر مسیر Mount
+sudo zfs mount mypool/dataset1 # Mount دستی Dataset
+sudo zfs unmount mypool/dataset1 # Unmount Dataset
+sudo zfs mount -a # مونت تمام دیتاست‌های یک پول
+sudo zfs unmount -a # Unmount تمام دیتاست‌ها
 sudo lsof +D /Poll1/FF3_Secure             # بررسی فایل‌های باز در مسیر مونت‌شده
 sudo fuser -vm /Poll1/FF3_Secure           # بررسی فایل‌های باز در مسیر مونت‌شده
 ```
 
-#### 4.1.4.8. ❇️ Encryption(KEY)
+##### 4.1.4.5.5. ❇️ Encryption(KEY)
 
 ```bash 
 sudo zfs create -o encryption=on -o keyformat=passphrase -o keylocation=prompt  Poll1/FF3_Secure
@@ -265,7 +377,7 @@ sudo zfs load-key   Poll1/FF3_Secure
 sudo zfs unload-key Poll1/FF3_Secure
 ```
 
-#### 4.1.4.9. ❇️ Commands
+##### 4.1.4.5.6. ❇️ Commands
 
 ```shell
 sudo zpool create -f -d -m none -o ashift=12 -O atime=off -o feature@lz4_compress=enabled backup /dev/xvdf1

@@ -19,6 +19,7 @@ sudo lsusb -tv
 
 sudo dmidecode -q
 
+
 lsusb #show all usb
 udevadm # monitoring kernel udevd events
 ```
