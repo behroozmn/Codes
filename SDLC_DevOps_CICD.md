@@ -71,14 +71,16 @@
 * این روش توسعه (Dev) و عملیات (Ops) را برای تشکیل یک حلقه بسته ادغام می‌کند و از طریق CI/CD به تحویل مداوم دست می‌یابد.
 * در DevOps، تست و پایش در کل چرخه حیات، نفوذ می‌کنند نه اینکه مراحل جداگانه‌ای باشند
 
-# 3. 🅰️ CICD
+## 2.1. 🅱️ CICD
 
 در عنوان CICD بخش CI مخفف Continuous Integration است و بخش CD مخفف Continuous Delivery یا Continuous Deployment است
 
 ![CICD3.png](./_srcFiles/Images/CICD3.png "CICD3.png")
 ![CICD2.jpg](./_srcFiles/Images/CICD2.jpg "CICD2.jpg")
 
-# 4. 🅰️ TaskManager
+### 2.2.4. ✅️ GitLab Runner
+
+# 3. 🅰️ TaskManager
 
 - متدولوژی‌ها:
     - **Scrum**:شامل مواردی نظیر ScrumMaster و ProductOwner و [Sprint] و [2الی۳هفته و نهایتا یک ساختار جدید به پروژه]
@@ -97,16 +99,16 @@
 - **Epic**:بخش‌های بزرگ کار که قابلیت تقسیم‌بندی به کارهای کوچک‌تر در آن وجود دارد
     - به یک نوع مسئله (Issue Type) اشاره دارد که نمایانگر یک ویژگی بزرگ یا یک هدف کلی در پروژه است. اپیک‌ها معمولاً شامل مجموعه‌ای از استوری‌ها (Stories) و تسک‌ها (Tasks) هستند که به یک هدف مشترک مرتبط می‌شوند.
 
-## 4.1. 🅱️JIRA
+## 3.1. 🅱️JIRA
 
-### 4.1.1. ✅️ JQL(JiraQueryLanguage)
+### 3.1.1. ✅️ JQL(JiraQueryLanguage)
 
 sprint in openSprints() AND assignee = currentUser() AND (status="In Progress" OR status="To Do")
 [Pycharm]:assignee=currentUser() and resolution=Unresolved order by updated
 
-# 5. 🅰️ReleaseManagement
+# 4. 🅰️ReleaseManagement
 
-## 5.1. 🅱️Git
+## 4.1. 🅱️Git
 
 - **حالتUntrackیاUnstage**: گاهی اوقات پیش می‌آید که می‌خواهید گیت از بررسی برخی از فایل‌ها و یا فولدرهای پروژه صرف نظر کند و تغییرات آن‌ها را نادیده بگیرد و آن‌ها را دنبال نکند(گیت مواظب آنها نیست)
 - **حالتTrackedیاStage** : وقتی توسط دستور add به گیت اضافه می‌کنیم
@@ -122,7 +124,7 @@ sprint in openSprints() AND assignee = currentUser() AND (status="In Progress" O
 - سایت‌هایی که همانند گیت‌هاب سرویس ورژن کنترل ارائه می‌دهند: github، Bitbucket، gitlab،codeplex
 - [url](https://dev.to/lydiahallie/cs-visualized-useful-git-commands-37p1)
 
-### 5.1.1. ✅️ Add
+### 4.1.1. ✅️ Add
 
 * اگر بخواهیم یک فایل را به حالت stage شده دربیاوریم از دستور زیر استفاده می‌کنیم
 * فایل های استیج شده قابلیت کامیت خواهند داشت
@@ -137,7 +139,7 @@ git add -A # → [new] + [modified] + [deleted] ⇉ Stages Everything
 git -A     # ⇄ [git add .] + [git add -u]
 ``` 
 
-### 5.1.2. ✅️ Blame
+### 4.1.2. ✅️ Blame
 
 از بلیم برای عیب‌یابی استفاده می‌شود.(بلیم یعنی مقصر پیدا کردن=تقصیر چه کسی است)
 
@@ -154,7 +156,7 @@ git blame fileName     # نمایش تاریخچه تغییرات فایل مو�
     * -L8,10 →خط ۸تا خط شماره ۱۰ را در نظر بگیر
     * اگر شماره خط نگذاریم همه فایل را در نظر خواهد گرفت
 
-### 5.1.3. ✅️ Branch
+### 4.1.3. ✅️ Branch
 
 - **branch**: شاخه‌های گیت
 - شاخه های محلی در مسیر`/git/refs/heads./.` ذخیره می شود. اجرای دستور `git branch` یک لیست از مرجع های شاخه محلی تولید می کند.
@@ -176,7 +178,7 @@ git branch -d BranchName #حذف یک برنچ
 git checkout [branchName] #ورود به یک برنچ
 ```
 
-### 5.1.4. ✅️ Checkout
+### 4.1.4. ✅️ Checkout
 
 ```shell
 git checkout BranchName # رفتن به یک برنچ جدید
@@ -190,7 +192,7 @@ git checkout -- FileName # برگرداندن یک فایل به وضعیت آخ
 git checkout HEAD -- <file_path> # فایلی که به اشتباه حذف شده است(استیج شده بوده) رو از آخرین کامیت برمی‌گردانیم
 ```
 
-### 5.1.5. ✅️ Clone
+### 4.1.5. ✅️ Clone
 
 وقتی بخواهیم یک ریپوزیتوری که ساخته شده است(قبلا دستور init آن توسط برنامه نویس زده شده است) را به سیستم خود منتقل نموده و از آن استفاده نماییم
 
@@ -198,7 +200,7 @@ git checkout HEAD -- <file_path> # فایلی که به اشتباه حذف شد
 git clone url
 ```
 
-### 5.1.6. ✅️ Commit
+### 4.1.6. ✅️ Commit
 
 * پس از افزودن فایل‌ها توسط دستور add در گیت، از طریق دستور commit آن را بعنوان یک تغییر پایدار در گیت تثبیت می‌نماییم
 * فایل های استیج شده قابلیت کامیت خواهند داشت
@@ -213,7 +215,7 @@ Note: amend means modify the last commit of the current branch
 
 ```
 
-### 5.1.7. ✅️ Config
+### 4.1.7. ✅️ Config
 
 LIST
 
@@ -238,7 +240,7 @@ git config --global core.autocrlf input  #Linux And Mac
 git config --global core.autocrlf=false #disable(Default)
 ```
 
-### 5.1.8. ✅️ core.autocrlf
+### 4.1.8. ✅️ core.autocrlf
 
 کاراکتر انتهایی هر خط(Line Ending) در سیستم‌عامل‌ها متفاوت است پس حین ایجاد تغییر در فایل‌ها (استفاده گروهی از یک ریپوزیتوری گیت از بستر سیستم‌عامل‌های متفاوت) ممکن است آخر خط‌های این فایل‌ها بسته به سیستم‌عامل CRLF یا LF درج شده باشد
 
@@ -268,7 +270,7 @@ git config --global core.autocrlf=false #disable(Default)
     - git config --global core.autocrlf input #Linux And Mac
     - git config --global core.autocrlf=false #disable(Default)
 
-### 5.1.9. ✅️Diff
+### 4.1.9. ✅️Diff
 
 ```shell
 git diff HEAD # تغییرات صورت گرفته نسبت به هِد چه مواردی و چه تغییراتی است
@@ -277,7 +279,7 @@ git diff FileName
 git diff --color
 ```
 
-### 5.1.10. ✅️Fetch
+### 4.1.10. ✅️Fetch
 
 * با این دستور هیچ تغییری در منابع لوکال به‌وجود نمیآید وتنها ریموت بروزرسانی می‌شد
 * با دستور fetch صحت تغییرات مخزن آنلاین را مشاهده می‌کنیم
@@ -308,7 +310,7 @@ git fetch --dry--run # فقط نمایش خروجی کاری که می‌خوا�
 
 </div>
 
-### 5.1.11. ✅️Init
+### 4.1.11. ✅️Init
 
 همواره برای شروع به گیت باید از دستور زیر استفاده شود. یعنی این دستور یک پوشه مخفی گیت ایجاد می‌کند و مدیریت گیت را برعهده می‌گیرد
 
@@ -316,7 +318,7 @@ git fetch --dry--run # فقط نمایش خروجی کاری که می‌خوا�
 cd <Dir>; git init
 ```
 
-### 5.1.12. ✅️Log
+### 4.1.12. ✅️Log
 
 ```shell
 --all
@@ -342,7 +344,7 @@ git log --all --decorate --oneline --graph --stat
 
 ```
 
-### 5.1.13. ✅️Merge
+### 4.1.13. ✅️Merge
 
 - ابتدا باید به برنچ مستر برویم و سپس یک برنچ را مرج کنیم تا آن برنج فرعی روی مستر اعمال شود
 - در هنگام تایید یک **mergeRequest** گزینه Squash commit سبب ترکیب چندین کامیت(در برنچ مد نظر) به یک کامیت در برنچ مقصد می‌شود
@@ -377,7 +379,7 @@ checkout main git merge --no-ff -m "Merge branch Develop into main" Develop # ه
 
 </div>
 
-### 5.1.14. ✅️Pull
+### 4.1.14. ✅️Pull
 
 - در **مرحله اول** همانند **fetch** عمل میکند و تمام ااطلاعات را از سرور می‌گیرد و ریپوزیتوری ریموت داخل سیستم را بروزرسانی می‌کند
 - **مرحله دوم**: اطلاعات نسخه **remote repository** رو با نسخه **local repository** مرج میکنه
@@ -412,7 +414,7 @@ git pull origin develop # Fetch and Merge branch develop from origin(سرور ر
 
 </div>
 
-### 5.1.15. ✅️Push
+### 4.1.15. ✅️Push
 
 قرار دادن دیتا به درون سرور از سیستم لوکال خودمان
 
@@ -421,7 +423,7 @@ git push origin master # در سرور «اُریجین» برنچ «مستر» 
 
 ```
 
-### 5.1.16. ✅️Rebase
+### 4.1.16. ✅️Rebase
 
 ```text
 ┌─────────────────────────────┐        ┌──────────────────────────────────────────┐                   
@@ -503,7 +505,7 @@ rebase: «git rebase» copies the commits from the current branch, and puts thes
 
 </div>
 
-### 5.1.17. ✅️Remote
+### 4.1.17. ✅️Remote
 
 کارهای مربوطه به پروژه سرور شبکه[میتوانیم دوتا ریموت داشته باشیم یکی مثلا نام «اوریجین» در سرور شرکت و دیگری مثلا در گیت‌هاب بنام «مای اوریجین»]
 
@@ -520,7 +522,7 @@ git remote add origin https://... #یک پروژه در سرور اضافه کن
 git remote add coworkers_repo https://github.com/sokanacademy/coworkers_repo.git
 ```
 
-### 5.1.18. ✅️Reset
+### 4.1.18. ✅️Reset
 
 برای خارج نمودن یک فایل استیج شده از دستور زیر استفاده می‌نماییم
 
@@ -536,7 +538,7 @@ git reset --hard #نادیده گرفتن تمام تغییرات لوکال
 
 </div>
 
-### 5.1.19. ✅️Rm
+### 4.1.19. ✅️Rm
 
 ```shell
 git rm FileName # حذف یک فایل از گیت و همچنین از فایل‌سیستم
@@ -554,7 +556,7 @@ git push                   # Push our rewritten, smaller commit
 
 ```
 
-### 5.1.20. ✅️Status
+### 4.1.20. ✅️Status
 
 نمایش وضعیت کنونی گیت
 
@@ -566,7 +568,7 @@ git log -p # مشاهده کارهایی که کردید با تفاوت دیف�
 git show [CommitHashName | TagName]
 ```
 
-### 5.1.21. ✅️Tag
+### 4.1.21. ✅️Tag
 
 - **tag**: برچسب زدن به روی یک کامیت و معمولا برای زمانی یک برچسب را روی کامیت میزنیم که بخواهیم راحت تر آن را پیدا کنیم یا اینکه مثلا در کامیت مورد نظر رلیز صورت گرفته است
 - توسط این تگ‌ها می‌توانیم پروژه را ورژن بندی نماییم و هرگاه بخواهیم به ورژن ۲ دسترسی یابیم آنگاه به آن کامیت «چک‌اوت» نماییم و ورژن را راه‌اندازی نماییم
@@ -586,9 +588,9 @@ git push origin <TagName> # تگ در پوش عادی به سرور اضافه �
 git push origin --tags # تگ در پوش عادی به سرور اضافه نمی‌شود ، با دستور روبرو تمام تگ‌ها را به سرور اضافه می‌کنیم
 ```
 
-### 5.1.22. ✅️Files
+### 4.1.22. ✅️Files
 
-#### 5.1.22.1. 📁️ .gitignore
+#### 4.1.22.1. 📁️ .gitignore
 
 - تنها یک فایل از نوع gitignore در تمام پروژه خواهیم داشت(می‌شود دوتا یا چند تا باشد ولی استاندارد نیست)
 - فایل مخفی gitignore فقط برای فایل‌هایی کاربرد دارد که untracked هستند یعنی هنوز با دستور git add به stage در گیت اضافه نشدند
@@ -662,308 +664,3 @@ touch .gitignore #go to the root of your local Git, and create it
 - [*name/] #All folders ending with name
 - [name?.file] #? matches a single non-specific character
 - [name[a-z].file] #[range] matches a single character in the specified range (in this case a character in the range of a-z, and also be numberic.)
-
-# 6. 🅰️ Monitoring
-
-## 6.1. 🅱️ Glance
-
-```shell
-apt install glances python-bottle
-glances #standalone mode
-glances -w #Web server mode
-glance -s #client/server mode
-glances -c <ip> #on the server side
-glances --browser #display all Glances servers available on network or defined in the configuration file
-```
-
-## 6.2. 🅱️ Zabbix
-
-## 6.3. 🅱️ Prometheus
-
-مشابه زبیکس است که در سرور نصب میشود و داشتبور مانیتورینگ میدهد ولی با متریک بیشتر برای جزییات پردازه‌ها(مورد استفاده در دواپس برای CICD که یک جاب اتوماتیک از چه عناوین جزیی تاثیر پذیرفته است) و توسط ایجنت خود که در سیستم ها نصب می‌شود دیتا جمع آوری می‌کند و به سرور خود میدهد
-
-* طراحی برای محیط‌های میکروسرویس و ابری
-* زبان پرسجوی PromQL
-* بیشتر در محیط‌های مدرن و میکروسرویس‌ها استفاده می‌شود و به خوبی با ابزارهایی مانند کوبرنتیز یکپارچه می‌شود
-* مانیتورینگ شبیه به zabbix (زبیکس) است
-* قابل اتصال به گرافانا است برای نمایش نمودار بهتر
-
-<div style="display: flex; flex-direction: column; align-items: center;">
-
-![CheatSheet_Git.jpg](_srcFiles/Images/CheatSheet_Git.jpg "CheatSheet_Git.jpg")
-
-</div>
-
-# 7. 🅰️ Email
-
-## 7.1. 🅱️ Concepts
-
-- ایمیل سرور در لینوکس به ۳نقش اساسی تقسیم می‌شوند(مرز آنها نزدیک‌به هم هستند و ممکن است یک برنامه کار دیگری را نیز انجام دهد)
-    - [MTA]: مخفف MailTransferAgent است و کار آن ارسال ایمیل است
-    - [MDA]: مخفف MailDeliveryAgent است وکار آن رساندن نامه به مقصد تحت سیاست یا policy خاص یا مسیر ذخیره سازی خاص یا فرمت ذخیره سازی خاص و غیره است
-    - [MUA]: مخفف MailUserAgent است و کار آن ارتباط با کاربر است برای خواندن یک نامه
-- Sieve: مکانیزمی برای ایجاد یک قانون جدید به‌طور مثال اگر یک کلمه در عنوان بود آن را به دایرکتوری خاص منتقل بنماید
-- توسط دو برنامه زیر امکان ریموت زدن از کلاینت به سرور و دیدن ایمیل‌های موجود در سرور توسط imap و pop3 مهیا می‌شود
-    - ۱-Courier: خیلی بزرگ هست و معمولا در استفاده محدود میکنند به ریموت زدن به ایمیل سرور و دریافت داده ها از سرور
-    - ۲-Dovecot: اصولا برای استفاده در پروتکل imap استفاده می‌شود ولی می‌تواند برای pop3 نیز مورد استفاده قرار گیرد
-- معروف‌ترین MDA ها
-    - [Binmail]: استفاده از فایل var/spool//mail همچنین می‌توان تنظیم کرد تا از دایرکتوری Home/mail$ نیز استفاده نماید و برنامه mail یعنی خط فرمان دستور mail تایپ کنیم را بعنوان ابزار توصیه میکند
-    - [Procmail] قواعد قرار میدهد مثلا میگوید اگر چیزی تحت عنوان فلان دیدی آن را حذف یا به دایرکتوری فلان منتقل کن
-- mbox: یک فایل متنی خیلی بزرگ که همه ایمیل‌ها در آن هست و با آمدن هر نامه به انتهای این فایل متنی اضافه می‌شود
-- نحوه‌های ذخیره‌سازی نامه‌ها یعنی User MailBox به روش‌های زیر است
-    - ۱-[/var/spool/mail[ files]: به این متد استفاده از mBox نیز گفته می‌شود
-    - ۲-[$HOME/mail]: برای هر کاربر مسیر جداگانه با محتوی متفاوت ایجاد می‌کند
-    - ۳-aildir-style mailbox directories]: به این متد استفاده از maildir گفته می‌شود و دراین روش برای Inbox و دیگر پوشه‌ها یک دایرکتوری متفاوت ایجاد میکند و قابلیت ساخت دایرکتوریهای متفاوت مهیا است
-- از معروف‌ترین MTA ها
-    - ۱-[sendmail]:قدیمی‌تر و کانفیگ سخت‌تر و خیلی بزرگ است. سخت است و یک برنامه بنام M4 تنظیمات را میگیرد و تبدیل میکند به فایل با فرمت cf که قابل فهم برای sendmail است که استفاده نمی‌شود
-    - ۲-[postfix]: توسط یوزر postfix اجرا می‌شود. آسان‌تر و معمول‌تر می‌باشد. ماژولار است و ماژول‌ها جدای از هم کارها را انجام می دهند و بعد میایند پایین. یک برنامه core بنام master در مسیر /usr/sbin/postfix/master دارد که اجزای متفاوت را در زمان مورد نیاز run میکند
-    - ۳-[exim]:
-- اینترفیس کاربران برای زمانیکه می‌خواهیم از اینباکس ایمیل‌ها را بخوانیم که از مشهور‌ترین های آن موارد زیر است
-    - [mail]: برنامه ساده که در ترمینال می‌توان آن را مشاهده کرد
-    - [evolution]
-    - [thunderbird]
-- MIME: یک نامه همزمان در وضعیت html و plainText و غیره دریافت می‌شود و برنامه تعیین میکند که تحت چه وضعتی به کاربر نمایش دهد
--
-
-```
-[SMTP Server(Outgoing Messages) ]-[Non-Encrypted]-[AUTH]-[25(or 587)]
-[SMTP Server(Outgoing Messages) ]-[Secure(TLS)]-[StartTLS]-[587]
-[SMTP Server(Outgoing Messages) ]-[Secure(SSL)]-[SSL]-[465]
-[POP3 Server(Incoming Messages)]-[Non-Encrypted]-[AUTH]-[110]
-[POP3 Server(Incoming Messages)]-[Secure(SSL)]-[SSL]-[995]
-
-[Gmail]:
-[SMTP Server(Outgoing Messages)]-[smtp.gmail.com]-[SSL]-[465]
-[SMTP Server(Outgoing Messages)]-[smtp.gmail.com]-[StartTLS]-[587]
-[POP3 Server(Incoming Messages)]-[pop.gmail.com]-[SSL]-[995]
-
-[Yahoo]:
-[SMTP Server(Outgoing Messages)]-[smtp.mail.yahoo.com]-[SSL]-[465]
-[POP3 Server(Incoming Messages)]-[pop.mail.yahoo.com]-[SSL]-[995]
-
-```
-
-- برای راه‌اندازی میل سرور و ارسال ایمیل باید در دی ان اس ptr ست شده باشد در غیر این صورت ایمیل های ارسالی به بسیاری از میل سرور ها قبول نمی شود.
-    - ۱-برای set کردن ptr باید از isp درخواست کرد که این کار را انجام دهد و برای هر ip تنها یک PTR می توان ست کرد
-    - ۲-راه حل دوم استفاده smtp autentication است برای این کار یک سرور که ptr دارد را با وصل شدن به آن ایمیل ها را از آن طریق ارسال می کنیم باید در postfix یا sendmail یا هر سرویس ایمیل دیگری ست کنیم که از سرور دیگر برای ارسال ایمیل ها استفاده کن
-
-```shell
-
-
-# Ubuntu
-sudo apt-get install postfix libsasl2 ca-certificates libsasl2-modules
-
-#Fedora
-yum install cyrus-sasl postfix ca-certificates
-
-# این ها رو هم نصبشون اختیاری هستش
-dovecot system-switch-mail system-switch-mail-gnome
-
-# حالا تنظیمات postfix رو برای افزودن تغییرات ادیت می کنیم
-sudo nano /etc/postfix/main.cf
-
-# این خط ها رو بهش اضافه می کنیم
-relayhost = [smtp.gmail.com]:587
-smtp_sasl_auth_enable = yes
-smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd
-smtp_sasl_security_options = noanonymous
-smtp_tls_CAfile = /etc/postfix/cacert.pem
-smtp_use_tls = yes
-
-# حالا نام کاربری و رمز عبور اکانتی که در جیمیل ساختیم رو ست می کنیم
-sudo nano /etc/postfix/sasl_passwd
-[smtp.gmail.com]:587 user.name@gmail.com:password
-
-#‌حالا sasl password رو فعال می کنیم
-sudo chmod 400 /etc/postfix/sasl_passwd
-sudo postmap /etc/postfix/sasl_passwd
-
-#‌نیاز به certifcate داریم پس می سازیمشون
-openssl req -new -x509 -keyout cakey.pem -out cacert.pem -days 3650
-openssl req -nodes -new -x509 -keyout sendmail.pem -out sendmail.pem -days 3650
-
-#‌می تونیم از فایل /usr/share/ssl/ca-bundle.crt هم استفاده کنیم به هر ترتیب باید این دستور رو بزنیم
-cat /etc/ssl/certs/[created_cert.pem] | sudo tee -a /etc/postfix/cacert.pem
-
-# حال postfix رو ریلود می کنیم
-sudo /etc/init.d/postfix reload
-systemctl reload postfix
-```
-
-## 7.2. 🅱️IMAP(Internet Message Access Protocol)
-
-- دریافت ایمیل تحت پروتکل imap از طریق کامند‌لاین که از پورت ۱۴۳ استفاده می‌کند
-
-```shell
-rich@myhost:~$ telnet localhost 143
-Trying 127.0.0.1...
-Connected to localhost.
-Escape character is '^]'.
-* OK [CAPABILITY IMAP4rev1 UIDPLUS CHILDREN NAMESPACE THREAD=ORDEREDSUBJECT
-THREAD=REFERENCES SORT QUOTA IDLE ACL ACL2=UNION] Courier-IMAP ready. Copyright
-1998–2011 Double Precision, Inc. See COPYING for distribution information.
-a001 LOGOUT
-* BYE Courier-IMAP server shutting down
-a001 OK LOGOUT completed
-Connection closed
-```
-
-```shell
-APPEND Appends a message to the end of a mailbox
-CAPABILITY Requests a list of capabilities of the IMAP server
-CHECK Creates a checkpoint for the mailbox
-CLOSE Closes the open mailbox
-COPY Copies messages between mailboxes
-CREATE Creates a new mailbox
-DELETE Deletes a mailbox
-EXAMINE Opens a mailbox in read-only mode
-EXPUNGE Removes all messages from a mailbox tagged for deleting
-FETCH Retrieves the text of a specified message
-LIST Retrieves a list of all mailboxes
-LOGOUT Logs out from the current server
-LSUB Retrieves a list of only active mailboxes
-NOOP Performs no operation
-RENAME Renames a mailbox
-SEARCH Searches messages in an active mailbox that match a search string
-SELECT Selects an active mailbox
-STATUS Requests the status of a mailbox
-STORE Alters information associated with a message
-SUBSCRIBE Adds a mailbox to the list of active mailboxes (اگر میل‌باکس تغییر کرد متوجه بشویم)UID Sets message references to the UID number instead of the
-sequence number
-UNSUBSCRIBE Removes a mailbox from the list of active mailboxes
-
-```
-
-## 7.3. 🅱️POP(Post Office Protocol)
-
-- دریافت ایمیل POP3 از طریق کامند لاین که از پورت ۱۱۰ استفاده میکند
-
-```shell
-1-
-rich@myhost:~$ telnet localhost 110
-Trying 127.0.0.1...
-Connected to localhost.
-Escape character is '^]'.
-+OK Hello there.
-QUIT
-+OK Better luck next time.
-Connection closed by foreign host.
-rich@myhost:~$
-```
-
-دستورات زیر کامندهای سمت کلاینت پروتکل pop3 است
-
-```shell
-STAT Returns current status of the mailbox
-LIST Returns a brief list of mailbox messages
-RETR Returns a specific mailbox message
-DELE Deletes a specific mailbox message
-UIDL Provides a unique numeric identifier for each message
-TOP Returns a brief listing of the most recent mailbox messages
-NOOP Performs no operation
-RSET Resets the session back to the start
-QUIT Terminates the POP3 session
-```
-
-## 7.4. 🅱️SMTP(Simple Mail Transport Protocol)
-
-- پروتکلی برای ارسال ایمیل بین کلاینت و سرور یا بین سرورهای ایمیل سرور که از پورت ۲۵ استفاده می‌کند که دستورات ابتدایی پروتکل SMTP به شرح زیر است
-    - HELO: Opening greeting from client
-    - MAIL: Identifies sender of message
-    - RCPT: Identifies recipients
-    - DATA: Identifies start of message
-    - SEND: Sends message to terminal
-    - SOML: Send-or-Mail
-    - SAML: Send-and-Mail
-    - RSET: Resets SMTP connection
-    - VRFY: Verifies username on system
-    - EXPN: Queries for lists and aliases
-    - HELP: Requests list of commands
-    - NOOP: No operation—does nothing
-    - QUIT: Stops the SMTP session
-    - TURN: Reverses the SMTP roles
-- کدهای response پروتکل smtp به شرح زیر است:
-    - 500 Error Syntax error, command not recognized
-    - 501 Error Syntax error in parameters
-    - 502 Error Command not implemented
-    - 503 Error Bad sequence of commands
-    - 504 Error Command parameter not implemented
-    - 211 Informational System status or system help
-    - 214 Informational Help message
-    - 220 Service ready
-    - 221 Service closing transmission channel
-    - 421 Service not available
-    - 250 Action Requested mail action OK, completed
-    - 251 Action User not local, will forward to <forward-path>
-    - 354 Action Start mail input: end with <CRLF>.<CRLF>
-    - 450 Action Requested mail action not taken: mailbox unavailable
-    - 451 Action Requested action aborted: error in processing
-    - 452 Action Requested action not taken: insufficient system storage
-    - 550 Action Requested action not taken: mailbox unavailable
-    - 551 Action User not local: please try <forward-path>
-    - 552 Action Requested mail action aborted: exceeded storage allocation
-    - 553 Action Requested action not taken: mailbox name not allowed
-    - 554 Action Transaction failed
-
-مثال۱ از استفاده از پروتکل «اس‌ام‌تی‌پی»
-
-```shell
-$ telnet localhost 25
-Trying 127.0.0.1...
-Connected to localhost.
-Escape character is '^]'.
-220 myhost ESMTP Postfix (Ubuntu)
-QUIT
-221 Bye
-Connection closed by foreign host.
-$
-```
-
-مثال دوم از ارسال ایمیل
-
-```shell
-rich@myhost:~$ telnet localhost 25
-Trying 127.0.0.1...
-Connected to localhost.
-Escape character is '^]'.
-220 myhost ESMTP Postfix (Ubuntu)
-HELO localhost
-250 myhost
-MAIL FROM:rich@localhost
-250 2.1.0 Ok
-RCPT TO:rich
-250 2.1.5 Ok
-DATA
-354 End data with <CR><LF>.<CR><LF>
-This is a short test of the SMTP email system.
-.
-250 2.0.0 Ok: queued as E67A820C0E
-QUIT
-221 2.0.0 Bye
-Connection closed by foreign host.
-```
-
-دریافت ایمیل ارسال شده در مثال شماره ۳ توسط یک برنامه که در لوکال‌هاست کامپیوتر فعلی موجود است
-
-```shell
-rich@myhost:~$ mail
-"/var/mail/rich": 1 message 1 new
->N
-1 rich@localhost
-Wed Mar 16 23:21 11/408
-? 1
-Return-Path: <rich@localhost>
-X-Original-To: rich
-Delivered-To: rich@myhost
-Received: from localhost (localhost [127.0.0.1])
-by mthost (Postfix) with SMTP id E67A820C0E
-for <rich>; Wed, 16 Mar 2016 23:20:41 -0400 (EDT)
-Message-Id: <20160317032053.E67A820C0E@myhost>
-Date: Wed, 16 Mar 2016 23:20:41 -0400 (EDT)
-From: rich@localhost
-This is a short test of the SMTP email system.
-? x
-rich@myhost:~$
-```
-
-[Link](https://www.arclab.com/en/kb/email/list-of-smtp-and-pop3-servers-mailserver-list.html)

@@ -612,12 +612,12 @@ echo "proxy=socks5h://localhost:xxxx" >> /etc/yum.conf
 
 
 
----
+
 
 ![ssh-portfwl1.jpg](_srcFiles/Images/ssh-portfwl1.jpg "ssh-portfwl1.jpg")
 ![ssh-portfwlr1.jpg](_srcFiles/Images/ssh-portfwlr1.jpg "ssh-portfwlr1.jpg")
 
-# 11. 🅰️SNMP
+# 12. 🅰️SNMP
 
 * برای تنظیم اطلاعات community باید فایل snmpd.conf اصلاح شود[فایل snmp.conf را دستکاری نکنید]
 *
@@ -639,7 +639,7 @@ snmpd -V
 
 * rocommunity public default -V systemonly #سبب محدود شدن تعداد رکوردهای مانیتور شده از حدود ۷هزارتا به ۳۰ عدد از موارد خیلی عمومی
 
-# 12. 🅰️NFS(NetworkFileSystem)
+# 13. 🅰️NFS(NetworkFileSystem)
 
 * این نوع فایل سیستم مخصوص لینوکس هست
 * ورژن۴: پسورد را ساپورت می‌کند
@@ -700,7 +700,7 @@ snmpd -V
     4. `sudo umount.nfs NFSTemp`
         * با زدن این دستور درکلاینت منبع به اشتراک گذاشته شده سرور از مونت(در سیستم کلاینت) خارج می‌شود
 
-## 12.1. 🅱️Debian8
+## 13.1. 🅱️Debian8
 
 ```shell
 1- sudo apt-get install nfs-kernel-server nfs-common (server & client)
@@ -751,7 +751,7 @@ snmpd -V
     * [anongid]: اختصاص یک GID به همه گروه‌های کلاینت‌های anonymous و زمانی استفاده می‌شود که بخواهیم همه کلاینت‌ها تحت عنوان یک گروه شناسایی شود
     * [anonuid]: اختصاص یک UID به همه کاربران anonymous و زمانی استفاده می‌شود که بخواهیم همه کلاینت‌ها تحت عنوان یک گروه شناسایی شود
 
-# 8. 🅰️[NTP(Network Time Protocol)](https://docs.redhat.com/En/Documentation/Red_Hat_Enterprise_Linux/7/Html/System_Administrators_Guide/Ch-Configuring_Ntp_Using_Ntpd#S2-Ntpd_Useful-Websites)
+# 14. 🅰️[NTP(Network Time Protocol)](https://docs.redhat.com/En/Documentation/Red_Hat_Enterprise_Linux/7/Html/System_Administrators_Guide/Ch-Configuring_Ntp_Using_Ntpd#S2-Ntpd_Useful-Websites)
 
 * UTC(Coordinated Universal Time): زمان‌جهانی‌هماهنگ
 * TSC(Time Stamp Counter) یک رجیستر ۶۴بیتی که از نسل پنتیوم به بعد درهمه «سی‌پی‌یو‌»های نسل «ایکس‌۸۶» قرار داده شده است. شمارش تعداد سیکل پردازنده را نگهداری‌میکند
@@ -798,7 +798,7 @@ snmpd -V
 # 16. add [PEERNTP=no] for not change NTP config from dhclient program(with dhcp server data)
 ```
 
-## 8.2. 📁️ /etc/ntp.conf
+## 14.1. 📁️ /etc/ntp.conf
 
 * driftfile /var/lib/ntp/drift
 * [pool | server]: عملکرد مشابه ولی استفاده از دستور پول ترجیح بر استفاده ازدستور سرور دارد
@@ -860,9 +860,9 @@ snmpd -V
 
 ![NTPserver-Stratum.jpg](./_srcFiles/Images/NTPserver-Stratum.jpg "NTPserver-Stratum.jpg")
 
-## 8.3. 🅱️ Commands
+## 14.2. 🅱️ Commands
 
-### 8.3.1. ✅️ ntpstat
+### 14.2.1. ✅️ ntpstat
 
 ```shell
 user@GeneralServer:~$ ntpstat
@@ -871,20 +871,20 @@ synchronised to NTP server (194.225.150.25) at stratum 3
    polling server every 64 s
 ```
 
-### 8.3.2. ✅️ ntpd
+### 14.2.2. ✅️ ntpd
 
 ````shell
 /usr/sbin/ntpd -n -q -N -p 10.10.10.2
 # 17. در سرور استورکس با دستور زیر این سرور تایم را تنظیم میکرد
 ````
 
-### 8.3.3. ✅️ ntpdc
+### 14.2.3. ✅️ ntpdc
 
 ```shell
 ntpdc -c kerninfo #check the synchronization of the software clock with the hardware clock
 ```
 
-### 8.3.4. ✅️ ntpq
+### 14.2.4. ✅️ ntpq
 
 ```shell
 ntpq [-p | --peer]
@@ -948,9 +948,9 @@ ntpq -c as
         * برحسب میلی‌ثانیه و همواره مثبت
         * ریشه میانگین مجذور انحراف آفست‌ها
 
-## 8.4. 🅱️ Client Commands
+## 14.3. 🅱️ Client Commands
 
-### 8.4.1. ✅️ timedatectl
+### 14.3.1. ✅️ timedatectl
 
 ```shell
 # 18. set-ntp
@@ -975,7 +975,7 @@ timedatectl set-time "2017-06-02 23:26:00"
 sudo systemctl restart systemd-timedated.service 
 ```
 
-### 8.4.2. ✅️ date
+### 14.3.2. ✅️ date
 
 ```shell
 date --utc
@@ -991,7 +991,7 @@ date -u -d @1628178060 #تبدیل اپوخ‌تایم به زمان استان�
 
 ```
 
-### 8.4.3. ✅️ hwclock
+### 14.3.3. ✅️ hwclock
 
 ```shell
 [hwclock]
@@ -1020,7 +1020,7 @@ hwclock [ -r | --show] #Show Hardware time
 
 * نکته: دستور `hwclock --utc` و `hwclock --local` تغییری در فایل `etc/adjtime` ایجاد نمی‌کند
 
-### 8.4.4. ✅️ Example
+### 14.3.4. ✅️ Example
 
 * آقای احمدپور در NTPServer به آدرس 10.0.20.2 دستورات زیر را زده بود تا این سرور بدون داشتن اینترنت در دسترس باشد و ساعت را از خودش بخواند
 
@@ -1038,7 +1038,7 @@ user@GeneralServer:~$ ntpq -p
 *LOCAL(0)        .LOCL.          10 l   29   64  377    0.000    0.000   0.000
 ```
 
-# 13. 🅰️FTP
+# 15. 🅰️FTP
 
 * مخفف FileTransferProtocol است
 * توصیه می‌شود که همیشه ftp را خاموش کنید و وقتی می‌خواهید استفاده نمایید آن را روشن نمایید
@@ -1050,23 +1050,335 @@ user@GeneralServer:~$ ntpq -p
 ![ftpactivemode.png](_srcFiles/Images/ftpactivemode.png "حالت اکتیو")
 ![ftppassivemode.png](_srcFiles/Images/ftppassivemode.png "حالت پسیو")
 
-# 14. 🅰️ Commands
 
-## 14.1. 🅱️ ethtool
+# 16. 🅰️ Email
+
+## 16.1. 🅱️ Concepts
+
+- ایمیل سرور در لینوکس به ۳نقش اساسی تقسیم می‌شوند(مرز آنها نزدیک‌به هم هستند و ممکن است یک برنامه کار دیگری را نیز انجام دهد)
+    - [MTA]: مخفف MailTransferAgent است و کار آن ارسال ایمیل است
+    - [MDA]: مخفف MailDeliveryAgent است وکار آن رساندن نامه به مقصد تحت سیاست یا policy خاص یا مسیر ذخیره سازی خاص یا فرمت ذخیره سازی خاص و غیره است
+    - [MUA]: مخفف MailUserAgent است و کار آن ارتباط با کاربر است برای خواندن یک نامه
+- Sieve: مکانیزمی برای ایجاد یک قانون جدید به‌طور مثال اگر یک کلمه در عنوان بود آن را به دایرکتوری خاص منتقل بنماید
+- توسط دو برنامه زیر امکان ریموت زدن از کلاینت به سرور و دیدن ایمیل‌های موجود در سرور توسط imap و pop3 مهیا می‌شود
+    - ۱-Courier: خیلی بزرگ هست و معمولا در استفاده محدود میکنند به ریموت زدن به ایمیل سرور و دریافت داده ها از سرور
+    - ۲-Dovecot: اصولا برای استفاده در پروتکل imap استفاده می‌شود ولی می‌تواند برای pop3 نیز مورد استفاده قرار گیرد
+- معروف‌ترین MDA ها
+    - [Binmail]: استفاده از فایل var/spool//mail همچنین می‌توان تنظیم کرد تا از دایرکتوری Home/mail$ نیز استفاده نماید و برنامه mail یعنی خط فرمان دستور mail تایپ کنیم را بعنوان ابزار توصیه میکند
+    - [Procmail] قواعد قرار میدهد مثلا میگوید اگر چیزی تحت عنوان فلان دیدی آن را حذف یا به دایرکتوری فلان منتقل کن
+- mbox: یک فایل متنی خیلی بزرگ که همه ایمیل‌ها در آن هست و با آمدن هر نامه به انتهای این فایل متنی اضافه می‌شود
+- نحوه‌های ذخیره‌سازی نامه‌ها یعنی User MailBox به روش‌های زیر است
+    - ۱-[/var/spool/mail[ files]: به این متد استفاده از mBox نیز گفته می‌شود
+    - ۲-[$HOME/mail]: برای هر کاربر مسیر جداگانه با محتوی متفاوت ایجاد می‌کند
+    - ۳-aildir-style mailbox directories]: به این متد استفاده از maildir گفته می‌شود و دراین روش برای Inbox و دیگر پوشه‌ها یک دایرکتوری متفاوت ایجاد میکند و قابلیت ساخت دایرکتوریهای متفاوت مهیا است
+- از معروف‌ترین MTA ها
+    - ۱-[sendmail]:قدیمی‌تر و کانفیگ سخت‌تر و خیلی بزرگ است. سخت است و یک برنامه بنام M4 تنظیمات را میگیرد و تبدیل میکند به فایل با فرمت cf که قابل فهم برای sendmail است که استفاده نمی‌شود
+    - ۲-[postfix]: توسط یوزر postfix اجرا می‌شود. آسان‌تر و معمول‌تر می‌باشد. ماژولار است و ماژول‌ها جدای از هم کارها را انجام می دهند و بعد میایند پایین. یک برنامه core بنام master در مسیر /usr/sbin/postfix/master دارد که اجزای متفاوت را در زمان مورد نیاز run میکند
+    - ۳-[exim]:
+- اینترفیس کاربران برای زمانیکه می‌خواهیم از اینباکس ایمیل‌ها را بخوانیم که از مشهور‌ترین های آن موارد زیر است
+    - [mail]: برنامه ساده که در ترمینال می‌توان آن را مشاهده کرد
+    - [evolution]
+    - [thunderbird]
+- MIME: یک نامه همزمان در وضعیت html و plainText و غیره دریافت می‌شود و برنامه تعیین میکند که تحت چه وضعتی به کاربر نمایش دهد
+-
+
+```
+[SMTP Server(Outgoing Messages) ]-[Non-Encrypted]-[AUTH]-[25(or 587)]
+[SMTP Server(Outgoing Messages) ]-[Secure(TLS)]-[StartTLS]-[587]
+[SMTP Server(Outgoing Messages) ]-[Secure(SSL)]-[SSL]-[465]
+[POP3 Server(Incoming Messages)]-[Non-Encrypted]-[AUTH]-[110]
+[POP3 Server(Incoming Messages)]-[Secure(SSL)]-[SSL]-[995]
+
+[Gmail]:
+[SMTP Server(Outgoing Messages)]-[smtp.gmail.com]-[SSL]-[465]
+[SMTP Server(Outgoing Messages)]-[smtp.gmail.com]-[StartTLS]-[587]
+[POP3 Server(Incoming Messages)]-[pop.gmail.com]-[SSL]-[995]
+
+[Yahoo]:
+[SMTP Server(Outgoing Messages)]-[smtp.mail.yahoo.com]-[SSL]-[465]
+[POP3 Server(Incoming Messages)]-[pop.mail.yahoo.com]-[SSL]-[995]
+
+```
+
+- برای راه‌اندازی میل سرور و ارسال ایمیل باید در دی ان اس ptr ست شده باشد در غیر این صورت ایمیل های ارسالی به بسیاری از میل سرور ها قبول نمی شود.
+    - ۱-برای set کردن ptr باید از isp درخواست کرد که این کار را انجام دهد و برای هر ip تنها یک PTR می توان ست کرد
+    - ۲-راه حل دوم استفاده smtp autentication است برای این کار یک سرور که ptr دارد را با وصل شدن به آن ایمیل ها را از آن طریق ارسال می کنیم باید در postfix یا sendmail یا هر سرویس ایمیل دیگری ست کنیم که از سرور دیگر برای ارسال ایمیل ها استفاده کن
+
+```shell
+
+
+# 23. Ubuntu
+sudo apt-get install postfix libsasl2 ca-certificates libsasl2-modules
+
+# 24. Fedora
+yum install cyrus-sasl postfix ca-certificates
+
+# 25. این ها رو هم نصبشون اختیاری هستش
+dovecot system-switch-mail system-switch-mail-gnome
+
+# 26. حالا تنظیمات postfix رو برای افزودن تغییرات ادیت می کنیم
+sudo nano /etc/postfix/main.cf
+
+# 27. این خط ها رو بهش اضافه می کنیم
+relayhost = [smtp.gmail.com]:587
+smtp_sasl_auth_enable = yes
+smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd
+smtp_sasl_security_options = noanonymous
+smtp_tls_CAfile = /etc/postfix/cacert.pem
+smtp_use_tls = yes
+
+# 28. حالا نام کاربری و رمز عبور اکانتی که در جیمیل ساختیم رو ست می کنیم
+sudo nano /etc/postfix/sasl_passwd
+[smtp.gmail.com]:587 user.name@gmail.com:password
+
+# 29. ‌حالا sasl password رو فعال می کنیم
+sudo chmod 400 /etc/postfix/sasl_passwd
+sudo postmap /etc/postfix/sasl_passwd
+
+# 30. ‌نیاز به certifcate داریم پس می سازیمشون
+openssl req -new -x509 -keyout cakey.pem -out cacert.pem -days 3650
+openssl req -nodes -new -x509 -keyout sendmail.pem -out sendmail.pem -days 3650
+
+# 31. ‌می تونیم از فایل /usr/share/ssl/ca-bundle.crt هم استفاده کنیم به هر ترتیب باید این دستور رو بزنیم
+cat /etc/ssl/certs/[created_cert.pem] | sudo tee -a /etc/postfix/cacert.pem
+
+# 32. حال postfix رو ریلود می کنیم
+sudo /etc/init.d/postfix reload
+systemctl reload postfix
+```
+
+## 16.2. 🅱️IMAP(Internet Message Access Protocol)
+
+- دریافت ایمیل تحت پروتکل imap از طریق کامند‌لاین که از پورت ۱۴۳ استفاده می‌کند
+
+```shell
+rich@myhost:~$ telnet localhost 143
+Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+* OK [CAPABILITY IMAP4rev1 UIDPLUS CHILDREN NAMESPACE THREAD=ORDEREDSUBJECT
+THREAD=REFERENCES SORT QUOTA IDLE ACL ACL2=UNION] Courier-IMAP ready. Copyright
+1998–2011 Double Precision, Inc. See COPYING for distribution information.
+a001 LOGOUT
+* BYE Courier-IMAP server shutting down
+a001 OK LOGOUT completed
+Connection closed
+```
+
+```shell
+APPEND Appends a message to the end of a mailbox
+CAPABILITY Requests a list of capabilities of the IMAP server
+CHECK Creates a checkpoint for the mailbox
+CLOSE Closes the open mailbox
+COPY Copies messages between mailboxes
+CREATE Creates a new mailbox
+DELETE Deletes a mailbox
+EXAMINE Opens a mailbox in read-only mode
+EXPUNGE Removes all messages from a mailbox tagged for deleting
+FETCH Retrieves the text of a specified message
+LIST Retrieves a list of all mailboxes
+LOGOUT Logs out from the current server
+LSUB Retrieves a list of only active mailboxes
+NOOP Performs no operation
+RENAME Renames a mailbox
+SEARCH Searches messages in an active mailbox that match a search string
+SELECT Selects an active mailbox
+STATUS Requests the status of a mailbox
+STORE Alters information associated with a message
+SUBSCRIBE Adds a mailbox to the list of active mailboxes (اگر میل‌باکس تغییر کرد متوجه بشویم)UID Sets message references to the UID number instead of the
+sequence number
+UNSUBSCRIBE Removes a mailbox from the list of active mailboxes
+
+```
+
+## 16.3. 🅱️POP(Post Office Protocol)
+
+- دریافت ایمیل POP3 از طریق کامند لاین که از پورت ۱۱۰ استفاده میکند
+
+```shell
+1-
+rich@myhost:~$ telnet localhost 110
+Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
++OK Hello there.
+QUIT
++OK Better luck next time.
+Connection closed by foreign host.
+rich@myhost:~$
+```
+
+دستورهای زیر کامندهای سمت کلاینت پروتکل pop3 است
+
+```shell
+STAT Returns current status of the mailbox
+LIST Returns a brief list of mailbox messages
+RETR Returns a specific mailbox message
+DELE Deletes a specific mailbox message
+UIDL Provides a unique numeric identifier for each message
+TOP Returns a brief listing of the most recent mailbox messages
+NOOP Performs no operation
+RSET Resets the session back to the start
+QUIT Terminates the POP3 session
+```
+
+## 16.4. 🅱️SMTP(Simple Mail Transport Protocol)
+
+- پروتکلی برای ارسال ایمیل بین کلاینت و سرور یا بین سرورهای ایمیل سرور که از پورت ۲۵ استفاده می‌کند که دستورات ابتدایی پروتکل SMTP به شرح زیر است
+    - HELO: Opening greeting from client
+    - MAIL: Identifies sender of message
+    - RCPT: Identifies recipients
+    - DATA: Identifies start of message
+    - SEND: Sends message to terminal
+    - SOML: Send-or-Mail
+    - SAML: Send-and-Mail
+    - RSET: Resets SMTP connection
+    - VRFY: Verifies username on system
+    - EXPN: Queries for lists and aliases
+    - HELP: Requests list of commands
+    - NOOP: No operation—does nothing
+    - QUIT: Stops the SMTP session
+    - TURN: Reverses the SMTP roles
+- کدهای response پروتکل smtp به شرح زیر است:
+    - 500 Error Syntax error, command not recognized
+    - 501 Error Syntax error in parameters
+    - 502 Error Command not implemented
+    - 503 Error Bad sequence of commands
+    - 504 Error Command parameter not implemented
+    - 211 Informational System status or system help
+    - 214 Informational Help message
+    - 220 Service ready
+    - 221 Service closing transmission channel
+    - 421 Service not available
+    - 250 Action Requested mail action OK, completed
+    - 251 Action User not local, will forward to <forward-path>
+    - 354 Action Start mail input: end with <CRLF>.<CRLF>
+    - 450 Action Requested mail action not taken: mailbox unavailable
+    - 451 Action Requested action aborted: error in processing
+    - 452 Action Requested action not taken: insufficient system storage
+    - 550 Action Requested action not taken: mailbox unavailable
+    - 551 Action User not local: please try <forward-path>
+    - 552 Action Requested mail action aborted: exceeded storage allocation
+    - 553 Action Requested action not taken: mailbox name not allowed
+    - 554 Action Transaction failed
+
+مثال۱ از استفاده از پروتکل «اس‌ام‌تی‌پی»
+
+```shell
+$ telnet localhost 25
+Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+220 myhost ESMTP Postfix (Ubuntu)
+QUIT
+221 Bye
+Connection closed by foreign host.
+$
+```
+
+مثال دوم از ارسال ایمیل
+
+```shell
+rich@myhost:~$ telnet localhost 25
+Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+220 myhost ESMTP Postfix (Ubuntu)
+HELO localhost
+250 myhost
+MAIL FROM:rich@localhost
+250 2.1.0 Ok
+RCPT TO:rich
+250 2.1.5 Ok
+DATA
+354 End data with <CR><LF>.<CR><LF>
+This is a short test of the SMTP email system.
+.
+250 2.0.0 Ok: queued as E67A820C0E
+QUIT
+221 2.0.0 Bye
+Connection closed by foreign host.
+```
+
+دریافت ایمیل ارسال شده در مثال شماره ۳ توسط یک برنامه که در لوکال‌هاست کامپیوتر فعلی موجود است
+
+```shell
+rich@myhost:~$ mail
+"/var/mail/rich": 1 message 1 new
+>N
+1 rich@localhost
+Wed Mar 16 23:21 11/408
+? 1
+Return-Path: <rich@localhost>
+X-Original-To: rich
+Delivered-To: rich@myhost
+Received: from localhost (localhost [127.0.0.1])
+by mthost (Postfix) with SMTP id E67A820C0E
+for <rich>; Wed, 16 Mar 2016 23:20:41 -0400 (EDT)
+Message-Id: <20160317032053.E67A820C0E@myhost>
+Date: Wed, 16 Mar 2016 23:20:41 -0400 (EDT)
+From: rich@localhost
+This is a short test of the SMTP email system.
+? x
+rich@myhost:~$
+```
+
+[Link](https://www.arclab.com/en/kb/email/list-of-smtp-and-pop3-servers-mailserver-list.html)
+
+
+
+
+# 17. 🅰️ Monitoring
+
+## 17.1. 🅱️ Glance
+
+```shell
+apt install glances python-bottle
+glances #standalone mode
+glances -w #Web server mode
+glance -s #client/server mode
+glances -c <ip> #on the server side
+glances --browser #display all Glances servers available on network or defined in the configuration file
+```
+
+## 17.2. 🅱️ Zabbix
+
+## 17.3. 🅱️ Prometheus
+
+مشابه زبیکس است که در سرور نصب میشود و داشتبور مانیتورینگ میدهد ولی با متریک بیشتر برای جزییات پردازه‌ها(مورد استفاده در دواپس برای CICD که یک جاب اتوماتیک از چه عناوین جزیی تاثیر پذیرفته است) و توسط ایجنت خود که در سیستم ها نصب می‌شود دیتا جمع آوری می‌کند و به سرور خود میدهد
+
+* طراحی برای محیط‌های میکروسرویس و ابری
+* زبان پرسجوی PromQL
+* بیشتر در محیط‌های مدرن و میکروسرویس‌ها استفاده می‌شود و به خوبی با ابزارهایی مانند کوبرنتیز یکپارچه می‌شود
+* مانیتورینگ شبیه به zabbix (زبیکس) است
+* قابل اتصال به گرافانا است برای نمایش نمودار بهتر
+
+<div style="display: flex; flex-direction: column; align-items: center;">
+
+![CheatSheet_Git.jpg](_srcFiles/Images/CheatSheet_Git.jpg "CheatSheet_Git.jpg")
+
+</div>
+
+
+
+
+# 18. 🅰️ Commands
+
+## 18.1. 🅱️ ethtool
 
 ```shell
 sudo ethtool enp5s0 # اطلاعات فوق‌العاده زیاد بابت کارت شبکه
 
 ```
 
-## 14.2. 🅱️ host
+## 18.2. 🅱️ host
 
 ```shell
 host -la domain.local # نمایش تمام رکوردهای یک دامنه
 host <name[google.com]>
 ```
 
-## 14.3. 🅱️ hostname
+## 18.3. 🅱️ hostname
 
 * [-I] or [--all-ip-addresses] → All IP addresses for the host
 
@@ -1074,7 +1386,7 @@ host <name[google.com]>
 hostname -I # show all ip address
 ```
 
-## 14.4. 🅱️ iwlist|iwconfig
+## 18.4. 🅱️ iwlist|iwconfig
 
 wifi|wireless|وای‌فای
 
@@ -1083,7 +1395,7 @@ iwlist <nic> scan #بررسی وایرلس‌های اطراف سیستم که �
 iwconfig wlp4s0 essid "<Name>" key s:<Pass> #اتصال به یک وایرلس
 ```
 
-## 14.5. 🅱️ ip
+## 18.5. 🅱️ ip
 
 Usage: ip OPTIONS OBJECT COMMAND
 
@@ -1157,7 +1469,7 @@ Usage: ip OPTIONS OBJECT COMMAND
     * ip addr del x.x.x.x/Y dev <NIC> → del IP
     * ip link del <nic> down → up/down NIC
 
-### 14.5.1. ✅️ [Gateway|Routr] Commands
+### 18.5.1. ✅️ [Gateway|Routr] Commands
 
 * show
     * ip route
@@ -1167,16 +1479,16 @@ Usage: ip OPTIONS OBJECT COMMAND
 * remove
     * ip route del 192.168.0.150/24 #Removing a static route
 
-## 14.6. 🅱️ ifconfig
+## 18.6. 🅱️ ifconfig
 
 ```shell
 ifconfig eth0:0 xxx.xxx.xxx.xxx #set [Additional ip] or [VirtualIp]
 ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدرس
 ```
 
-## 14.7. 🅱️ lsof
+## 18.7. 🅱️ lsof
 
-### 14.7.1. ✅️ Concept
+### 18.7.1. ✅️ Concept
 
 * COMMAND: The command name
 * PID: Process ID (PID) of the process
@@ -1213,7 +1525,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * NODE: Node description of the local file; this could be the number of the local file, TCP, UDP, or STR (stream)
 * NAME: The name of the mount point where the file resides
 
-### 14.7.2. ✅️ Switch
+### 18.7.2. ✅️ Switch
 
 * [-i] → List all network connecttion
     * tcp|udp:
@@ -1257,14 +1569,14 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
     * lsof -d mem → All memory map files
     * lsof -d cwd
 
-### 14.7.3. ✅️ Appendix
+### 18.7.3. ✅️ Appendix
 
 * [+L1] → سوکت‌های فعلی سرور که به هیچ فایلی از هارد وصل نشده است - پردازه‌های موجود در رم که ممکن است ویروس باشند
     * lsof +L1
 * deletedFiles
     * sudo lsof [path] | grep deleted
 
-## 14.8. 🅱️ netstat
+## 18.8. 🅱️ netstat
 
 * [خالی و بدون پارامتر ورودی] → By default, netstat displays a list of open sockets.
 * [-i] or [--interfaces,] → Display a table of all network interfaces
@@ -1276,13 +1588,13 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * [-l] → display only listening sockets
 * [-n] → display the socket’s port number
 
-## 14.9. 🅱️ nmap
+## 18.9. 🅱️ nmap
 
 * تعریف NullScan: بسته هیچ پرچمی(TCP، UDP، Sync، Http، ICMP و غیره) به خود نمی‌گیرد.
     * اگر یک سرور هیچ پاسخی نداد شما می‌توانید نوع اسکن را در وضعیت Null Scan قرار دهید که در آن صورت حتما بسته عبور می‌کند و حداقل می‌توان فهمید که سرور alive هست یا پایین است
 * تعریف Zombi Attach: همزمان به چندین سیستم زامبی‌شده(قربانی‌های بستر اینترنت) می‌گوییم که به یک سرور وصل شوند و کاری انجام دهند و گزارش خروجی حمله را در اختیارمان قرار دهند و ما ناشناخته خواهیم ماند
 
-### 14.9.1. ✅️ Ping
+### 18.9.1. ✅️ Ping
 
 * nmap -Pn [target] #Dont ping
 * nmap -sP [target] #perform a Ping Only Scan
@@ -1295,12 +1607,12 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap -PM [target] #CMP Address Mask Ping
 * nmap -PO [target] #IP Protocol Ping
 
-### 14.9.2. ✅️ Trace
+### 18.9.2. ✅️ Trace
 
 * nmap –traceroute     [target] #Traceroute
 * nmap --packet-trace [target] #Trace package
 
-### 14.9.3. ✅️ DNS
+### 18.9.3. ✅️ DNS
 
 * nmap -R [target] #Force Reverse DNS Resolution
 * nmap -n [target] #Disable Reverse DNS Resolution
@@ -1308,7 +1620,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap –dns-servers [servers] [target] #Manually Specify DNS Server(s)
 * nmap -sL [targets] #Create a Host List
 
-### 14.9.4. ✅️ Advanced Scanning Options
+### 18.9.4. ✅️ Advanced Scanning Options
 
 * nmap -sS [target] #TCP SYN Scan
 * nmap -sT [target] #TCP Connect Scan
@@ -1323,7 +1635,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap –send-eth [target] #Send Raw Ethernet Packets
 * nmap –send-ip [target] #Send IP Packets
 
-### 14.9.5. ✅️ Port Scan
+### 18.9.5. ✅️ Port Scan
 
 * nmap -sV -n [target] سرویس‌های درحال اجرا
 * nmap -F [target] #Perform a Fast Scan
@@ -1337,7 +1649,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap –top-ports [number] [target] #Scan Top Ports
 * nmap -r [target] #Perform a Sequential Port Scan
 
-### 14.9.6. ✅️ Version Detection
+### 18.9.6. ✅️ Version Detection
 
 * nmap -O [target] #Operating System Detection
 * nmap -O –osscan guess [target] #Attempt to Guess an Unknown OS
@@ -1345,7 +1657,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap -sV –version trace [target] #Troubleshooting Version Scans
 * nmap -sR [target] #Perform a RPC Scan
 
-### 14.9.7. ✅️ Firewall Evasion Techniques
+### 18.9.7. ✅️ Firewall Evasion Techniques
 
 * nmap -f [target] #augment Packets
 * nmap –mtu [MTU] [target] #pacify a Specific MTU
@@ -1362,7 +1674,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
     * nmap –spoof-mac Cis 192.168.0.1
 * nmap –badsum [target] #Send Bad Checksums
 
-### 14.9.8. ✅️ Troubleshooting And Debugging
+### 18.9.8. ✅️ Troubleshooting And Debugging
 
 * nmap -h #Getting Help
 * nmap -V #Display nmap Version
@@ -1375,7 +1687,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap -e [interface] [target] #Specify a Network Interface
     * nmap -e eth0 192.168.0.1
 
-### 14.9.9. ✅️ nmap Scripting Engine
+### 18.9.9. ✅️ nmap Scripting Engine
 
 * nmap –script [script.nse] [target] #Execute Individual Scripts
 * nmap –script [expression] [target] #Execute Multiple Scripts
@@ -1389,7 +1701,7 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
     * nmap –script banner.nse –script-trace 192.168.0.1
 * nmap –script-updatedb #Update the Script Database
 
-## 14.10. 🅱️ nmcli
+## 18.10. 🅱️ nmcli
 
 ```shell
 nmcli connection show
@@ -1414,11 +1726,11 @@ nmcli general logging domains ALL
 nmcli general logging level INFO domains ALL
 ```
 
-## 14.11. 🅱️ tcpdump
+## 18.11. 🅱️ tcpdump
 
 دستور لینوکس برای گوش کردن به شبکه- سوییچ‌ها
 
-### 14.11.1. ✅️ Switch
+### 18.11.1. ✅️ Switch
 
 * [-c] → Capture Only N Number of Packets
     * sudo tcpdump -c 5
@@ -1466,7 +1778,7 @@ nmcli general logging level INFO domains ALL
 * [] →
 * [] →
 
-### 14.11.2. ✅️ Examples
+### 18.11.2. ✅️ Examples
 
 * tcpdump src NUMBER && dst port NUMBER
 * tcpdump dst ff:ff:ff:ff:ff:ff
@@ -1481,17 +1793,17 @@ nmcli general logging level INFO domains ALL
 * tcpdump -i any -c5 -nn "port 80 and (src 192.168.122.98 or src 54.204.39.132)" → #filtering packets for HTTP service
   only (port 80) and source IP addresses 192.168.122.98 or 54.204.39.132
 
-## 14.12. 🅱️ Hosname
+## 18.12. 🅱️ Hosname
 
 ```shell
-# 23. show
+# 33. show
 hostnamectl #Show change config
 hostname
 hostname -s #displayed the computer short name
 hostname -f #displays the computer FQDN in the network
 cat /etc/hostname
 
-# 24. Change
+# 34. Change
 روش اول:#
 hostnamectl set-hostname NAME
 
@@ -1503,13 +1815,13 @@ hostname XXXXX
 /etc/init.d/hostname.sh start
 ```
 
-# 15. 🅰️Production
+# 19. 🅰️Production
 
-## 15.1. 🅱️CISCO
+## 19.1. 🅱️CISCO
 
 PacketTracer: نرم‌افزار سیسکو برای شبیه سازی محیط واقعی شبکه
 
-## 15.2. 🅱️Openwrt
+## 19.2. 🅱️Openwrt
 
 * ازلحاظ ساختاری همانند میکروتیک (MicroTik) می‌باشد ولی مقدار ریسورس بیشتری می‌خواهد نسبت به میکروتیک
 * برپایه Debian است و بسته‌ها با پسوند deb می‌باشد
@@ -1517,7 +1829,7 @@ PacketTracer: نرم‌افزار سیسکو برای شبیه سازی محیط
 
 
 
-## 15.2. 🅱️Microtik
+## 19.3. 🅱️Microtik
 
 * رم زیاد نمی‌خواهد
 * نسبت به openWrt ریسورس کمتری اشغال میکند
