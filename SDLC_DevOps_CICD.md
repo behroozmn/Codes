@@ -1,25 +1,84 @@
-# 1. 🅰️ CICI(ContinuousIntegration and ContinuousDelivery[Deployment])
+# 1. 🅰️ SDLC
 
-- Continuous Integration
-    - Dev
-    - ApplicationTest
-    - Intergration Test
-- Continuous Delivery
-    - Dev
-    - ApplicationTest
-    - Intergration Test
-    - Acceptance Test
-- Continuous Deployment
-    - Dev
-    - ApplicationTest
-    - Intergration Test
-    - Acceptance Test
-    - Production
+* عنوان SDLC چارچوب کلی(نقشه‌راه) چرخه حیات نرم‌افزار است که می‌گوید نرم‌افزار از ایده تا پایان چه مراحلی دارد
+
+| مرحله | نام                                              | توضیح کوچک                                                                                                             |
+|:------|:-------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------|
+| ۱     | **برنامه‌ریزی (Planning)**                       | تعیین هدف پروژه، محدوده، بودجه، زمان‌بندی و منابع مورد نیاز. بررسی اینکه آیا اصلاً ساخت این نرم‌افزار ارزش دارد یا نه. |
+| ۲     | **تحلیل نیازمندی‌ها (Requirement Analysis)**     | جمع‌آوری و مستندسازی نیازهای کاربران و ذی‌نفعان. خروجی معمولاً سند SRS (مشخصات نیازمندی‌های نرم‌افزار) است.            |
+| ۳     | **طراحی (Design)**                               | تعیین معماری سیستم، طراحی پایگاه داده، رابط کاربری، ساختار ماژول‌ها و نحوه تعامل اجزا. هنوز کدی نوشته نمی‌شود.         |
+| ۴     | **پیاده‌سازی / کدنویسی (Implementation/Coding)** | برنامه‌نویسان بر اساس طراحی، کد را می‌نویسند. این طولانی‌ترین مرحله در مدل‌های سنتی است.                               |
+| ۵     | **تست (Testing)**                                | بررسی اینکه نرم‌افزار نیازمندی‌ها را برآورده می‌کند و باگ ندارد. شامل تست واحد، یکپارچگی، سیستم و پذیرش کاربر است.     |
+| ۶     | **استقرار (Deployment)**                         | نصب و راه‌اندازی نرم‌افزار در محیط واقعی (تولید) برای استفاده کاربران.                                                 |
+| ۷     | **نگهداری (Maintenance)**                        | رفع باگ‌های کشف‌شده پس از انتشار، به‌روزرسانی، افزودن ویژگی‌های جدید و سازگاری با تغییرات محیطی.                       |
+
+برای پیاده‌سازی روش‌های متفاوت نظیر «مدل V» و «مدل مارپیچی» و «مدل تکراری افزایشی» و «مدل اجایل یا چابک» و «DevOps» وجود دارد که آبشاری و V خطی هستند، مارپیچی بر ریسک تمرکز دارد، تکراری/افزایشی قطعه‌قطعه پیش می‌روند، Agile و DevOps به صورت حلقه بسته و مداوم پیش می‌روند. انتخاب کدام مدل به ثبات نیازمندی‌ها، سطح ریسک پروژه، الزامات انطباق و سرعت تحویل بستگی دارد.
+
+## 1.1. 🅱️Waterfall Model یا مدل آبشاری
+
+قدیمی‌ترین و ساده‌ترین مدل SDLC است. در این مدل، مراحل **به صورت خطی و پشت سر هم** انجام می‌شوند؛ مثل آب که از یک پله به پله پایین می‌ریزد و **به عقب برنمی‌گردد**.
+
+* ویژگی‌های اصلی
+    * هر مرحله **قبل از شروع مرحله بعد** باید **کاملاً تمام شود**.
+    * بازگشت به مرحله قبل **بسیار دشوار و پرهزینه** است (مگر با درخواست رسمی تغییر).
+    * مشتری معمولاً فقط در ابتدا (نیازمندی‌ها) و انتها (تحویل) درگیر می‌شود.
+    * مستندسازی بسیار سنگین و دقیق است.
+* مزایا
+    * ساده و قابل فهم برای پروژه‌های کوچک
+    * نیازمندی‌های **ثابت و واضح**.
+    * مستندات کامل، مناسب برای پروژه‌های دولتی و قراردادی.
+    * مدیریت آسان زمان‌بندی و بودجه.
+* معایب
+    * **انعطاف‌پذیری صفر** در برابر تغییر نیازمندی‌ها.
+    * کشف باگ در مراحل پایانی **بسیار گران** است.
+    * مشتری تا پایان پروژه نرم‌افزار را نمی‌بیند.
+    * برای پروژه‌های پیچیده و نیازمندی‌های متغیر **مناسب نیست**.
+
+## 1.2. 🅱️ مدل V
+
+مدل V را می‌توان نسخه ارتقا یافته مدل آبشاری دانست. تفاوت آن در این است که هر مرحله توسعه (مانند تحلیل نیازمندی‌ها، طراحی معماری) یک مرحله تست متناظر دارد و تست از همان ابتدا برنامه‌ریزی می‌شود، نه اینکه تا انتها منتظر بماند. این مدل قابلیت ردیابی خوبی دارد، اما همچنان انعطاف‌پذیری پایینی دارد و برای محیط‌هایی که نیاز به مدارک انطباق دقیق دارند (مانند تجهیزات پزشکی، هوافضا) مناسب است
+
+## 1.3. 🅱️ مارپیچی
+
+مدل مارپیچی بر "ریسک" تمرکز دارد. هر دور مارپیچ شامل چهار مرحله است: تعیین هدف، تحلیل ریسک، توسعه و تأیید، برنامه‌ریزی برای دور بعدی. به دلیل انجام تحلیل ریسک قبل از هر دور، برای پروژه‌های بزرگ و نامشخص مناسب است، اما هزینه بالایی دارد و نیاز به تخصص تحلیل ریسک دارد
+
+## 1.4. 🅱️ تکراری افزایشی
+
+مدل تکراری نرم‌افزار را به قطعات کوچک تقسیم می‌کند، در هر دور یک بخش تکمیل و سپس به تدریج بهبود می‌یابد. مدل افزایشی از نظر مفهوم مشابه است، تفاوت در این است که افزایشی قابلیت‌های کامل را اضافه می‌کند، در حالی که تکراری نسخه‌های اولیه را به تدریج اصلاح می‌کند
+
+## 1.5. 🅱️ Agile(چابک)
+
+مدل Agile محبوب‌ترین مدل در حال حاضر است. اصل آن "تکرار کوتاه + بازخورد مداوم" است، از طریق Sprint (دوره‌های تکرار) در بازه‌های کوتاه (معمولاً 1-4 هفته) نرم‌افزار قابل استفاده را تحویل می‌دهد و تغییرات نیازمندی‌ها را در هر زمان می‌پذیرد. Scrum و XP روش‌های پیاده‌سازی رایج Agile هستند
+
+رویکرد مدیریت توسعه‌نرم‌افزار Agile برپایه اصولی ۱۲گانه استوار است(توسط گروهی توسعه‌دهنده در سال ۲۰۰۱)
+
+1. Customer satisfaction(رضایت‌مشتری)
+2. Welcome changing requirementsm(پاسخ‌به‌تغییرات)
+3. Deliver working software frequently(تحویل‌مداوم)
+4. Business and developers must work together
+5. Build projects around motivated individuals
+6. Working software is the primary measure of progress
+7. Sustainable development
+8. Continuous attention to technical excellence
+9. Simplicity
+10. The best architectures, requirements, and designs emerge from self-organizing teams
+11. Regular reflection and adjustment
+12. Attention to good design and technical excellence
+
+# 2. 🅰️ DevOps
+
+* مدل DevOps بیشتر یک فرهنگ و مجموعه روش‌هاست تا یک "مدل"
+* این روش توسعه (Dev) و عملیات (Ops) را برای تشکیل یک حلقه بسته ادغام می‌کند و از طریق CI/CD به تحویل مداوم دست می‌یابد.
+* در DevOps، تست و پایش در کل چرخه حیات نفوذ می‌کنند، نه اینکه مراحل جداگانه‌ای باشند
+
+# 3. 🅰️ CICD
+
+در عنوان CICD بخش CI مخفف Continuous Integration است و بخش CD مخفف Continuous Delivery یا Continuous Deployment است
 
 ![CICD3.png](./_srcFiles/Images/CICD3.png "CICD3.png")
 ![CICD2.jpg](./_srcFiles/Images/CICD2.jpg "CICD2.jpg")
 
-# 2. 🅰️TaskManager
+# 4. 🅰️ TaskManager
 
 - متدولوژی‌ها:
     - **Scrum**:شامل مواردی نظیر ScrumMaster و ProductOwner و [Sprint] و [2الی۳هفته و نهایتا یک ساختار جدید به پروژه]
@@ -38,33 +97,16 @@
 - **Epic**:بخش‌های بزرگ کار که قابلیت تقسیم‌بندی به کارهای کوچک‌تر در آن وجود دارد
     - به یک نوع مسئله (Issue Type) اشاره دارد که نمایانگر یک ویژگی بزرگ یا یک هدف کلی در پروژه است. اپیک‌ها معمولاً شامل مجموعه‌ای از استوری‌ها (Stories) و تسک‌ها (Tasks) هستند که به یک هدف مشترک مرتبط می‌شوند.
 
-## 2.1. 🅱️Agile
+## 4.1. 🅱️JIRA
 
-رویکرد مدیریت توسعه‌نرم‌افزار است که برپایه اصولی ۱۲گانه استوار است(توسط گروهی توسعه‌دهنده در سال ۲۰۰۱)
-
-1. Customer satisfaction(رضایت‌مشتری)
-2. Welcome changing requirementsm(پاسخ‌به‌تغییرات)
-3. Deliver working software frequently(تحویل‌مداوم)
-4. Business and developers must work together
-5. Build projects around motivated individuals
-6. Working software is the primary measure of progress
-7. Sustainable development
-8. Continuous attention to technical excellence
-9. Simplicity
-10. The best architectures, requirements, and designs emerge from self-organizing teams
-11. Regular reflection and adjustment
-12. Attention to good design and technical excellence
-
-## 2.2. 🅱️JIRA
-
-### 2.2.1. ✅️ JQL(JiraQueryLanguage)
+### 4.1.1. ✅️ JQL(JiraQueryLanguage)
 
 sprint in openSprints() AND assignee = currentUser() AND (status="In Progress" OR status="To Do")
 [Pycharm]:assignee=currentUser() and resolution=Unresolved order by updated
 
-# 3. 🅰️ReleaseManagement
+# 5. 🅰️ReleaseManagement
 
-## 3.1. 🅱️Git
+## 5.1. 🅱️Git
 
 - **حالتUntrackیاUnstage**: گاهی اوقات پیش می‌آید که می‌خواهید گیت از بررسی برخی از فایل‌ها و یا فولدرهای پروژه صرف نظر کند و تغییرات آن‌ها را نادیده بگیرد و آن‌ها را دنبال نکند(گیت مواظب آنها نیست)
 - **حالتTrackedیاStage** : وقتی توسط دستور add به گیت اضافه می‌کنیم
@@ -80,7 +122,7 @@ sprint in openSprints() AND assignee = currentUser() AND (status="In Progress" O
 - سایت‌هایی که همانند گیت‌هاب سرویس ورژن کنترل ارائه می‌دهند: github، Bitbucket، gitlab،codeplex
 - [url](https://dev.to/lydiahallie/cs-visualized-useful-git-commands-37p1)
 
-### 3.1.1. ✅️ Add
+### 5.1.1. ✅️ Add
 
 * اگر بخواهیم یک فایل را به حالت stage شده دربیاوریم از دستور زیر استفاده می‌کنیم
 * فایل های استیج شده قابلیت کامیت خواهند داشت
@@ -95,7 +137,7 @@ git add -A # → [new] + [modified] + [deleted] ⇉ Stages Everything
 git -A     # ⇄ [git add .] + [git add -u]
 ``` 
 
-### 3.1.2. ✅️ Blame
+### 5.1.2. ✅️ Blame
 
 از بلیم برای عیب‌یابی استفاده می‌شود.(بلیم یعنی مقصر پیدا کردن=تقصیر چه کسی است)
 
@@ -112,7 +154,7 @@ git blame fileName     # نمایش تاریخچه تغییرات فایل مو�
     * -L8,10 →خط ۸تا خط شماره ۱۰ را در نظر بگیر
     * اگر شماره خط نگذاریم همه فایل را در نظر خواهد گرفت
 
-### 3.1.3. ✅️ Branch
+### 5.1.3. ✅️ Branch
 
 - **branch**: شاخه‌های گیت
 - شاخه های محلی در مسیر`/git/refs/heads./.` ذخیره می شود. اجرای دستور `git branch` یک لیست از مرجع های شاخه محلی تولید می کند.
@@ -134,7 +176,7 @@ git branch -d BranchName #حذف یک برنچ
 git checkout [branchName] #ورود به یک برنچ
 ```
 
-### 3.1.4. ✅️ Checkout
+### 5.1.4. ✅️ Checkout
 
 ```shell
 git checkout BranchName # رفتن به یک برنچ جدید
@@ -148,7 +190,7 @@ git checkout -- FileName # برگرداندن یک فایل به وضعیت آخ
 git checkout HEAD -- <file_path> # فایلی که به اشتباه حذف شده است(استیج شده بوده) رو از آخرین کامیت برمی‌گردانیم
 ```
 
-### 3.1.5. ✅️ Clone
+### 5.1.5. ✅️ Clone
 
 وقتی بخواهیم یک ریپوزیتوری که ساخته شده است(قبلا دستور init آن توسط برنامه نویس زده شده است) را به سیستم خود منتقل نموده و از آن استفاده نماییم
 
@@ -156,7 +198,7 @@ git checkout HEAD -- <file_path> # فایلی که به اشتباه حذف شد
 git clone url
 ```
 
-### 3.1.6. ✅️ Commit
+### 5.1.6. ✅️ Commit
 
 * پس از افزودن فایل‌ها توسط دستور add در گیت، از طریق دستور commit آن را بعنوان یک تغییر پایدار در گیت تثبیت می‌نماییم
 * فایل های استیج شده قابلیت کامیت خواهند داشت
@@ -171,7 +213,7 @@ Note: amend means modify the last commit of the current branch
 
 ```
 
-### 3.1.7. ✅️ Config
+### 5.1.7. ✅️ Config
 
 LIST
 
@@ -196,7 +238,7 @@ git config --global core.autocrlf input  #Linux And Mac
 git config --global core.autocrlf=false #disable(Default)
 ```
 
-### 3.1.8. ✅️ core.autocrlf
+### 5.1.8. ✅️ core.autocrlf
 
 کاراکتر انتهایی هر خط(Line Ending) در سیستم‌عامل‌ها متفاوت است پس حین ایجاد تغییر در فایل‌ها (استفاده گروهی از یک ریپوزیتوری گیت از بستر سیستم‌عامل‌های متفاوت) ممکن است آخر خط‌های این فایل‌ها بسته به سیستم‌عامل CRLF یا LF درج شده باشد
 
@@ -226,7 +268,7 @@ git config --global core.autocrlf=false #disable(Default)
     - git config --global core.autocrlf input #Linux And Mac
     - git config --global core.autocrlf=false #disable(Default)
 
-### 3.1.9. ✅️Diff
+### 5.1.9. ✅️Diff
 
 ```shell
 git diff HEAD # تغییرات صورت گرفته نسبت به هِد چه مواردی و چه تغییراتی است
@@ -235,7 +277,7 @@ git diff FileName
 git diff --color
 ```
 
-### 3.1.10. ✅️Fetch
+### 5.1.10. ✅️Fetch
 
 * با این دستور هیچ تغییری در منابع لوکال به‌وجود نمیآید وتنها ریموت بروزرسانی می‌شد
 * با دستور fetch صحت تغییرات مخزن آنلاین را مشاهده می‌کنیم
@@ -266,7 +308,7 @@ git fetch --dry--run # فقط نمایش خروجی کاری که می‌خوا�
 
 </div>
 
-### 3.1.11. ✅️Init
+### 5.1.11. ✅️Init
 
 همواره برای شروع به گیت باید از دستور زیر استفاده شود. یعنی این دستور یک پوشه مخفی گیت ایجاد می‌کند و مدیریت گیت را برعهده می‌گیرد
 
@@ -274,7 +316,7 @@ git fetch --dry--run # فقط نمایش خروجی کاری که می‌خوا�
 cd <Dir>; git init
 ```
 
-### 3.1.12. ✅️Log
+### 5.1.12. ✅️Log
 
 ```shell
 --all
@@ -300,7 +342,7 @@ git log --all --decorate --oneline --graph --stat
 
 ```
 
-### 3.1.13. ✅️Merge
+### 5.1.13. ✅️Merge
 
 - ابتدا باید به برنچ مستر برویم و سپس یک برنچ را مرج کنیم تا آن برنج فرعی روی مستر اعمال شود
 - در هنگام تایید یک **mergeRequest** گزینه Squash commit سبب ترکیب چندین کامیت(در برنچ مد نظر) به یک کامیت در برنچ مقصد می‌شود
@@ -335,7 +377,7 @@ checkout main git merge --no-ff -m "Merge branch Develop into main" Develop # ه
 
 </div>
 
-### 3.1.14. ✅️Pull
+### 5.1.14. ✅️Pull
 
 - در **مرحله اول** همانند **fetch** عمل میکند و تمام ااطلاعات را از سرور می‌گیرد و ریپوزیتوری ریموت داخل سیستم را بروزرسانی می‌کند
 - **مرحله دوم**: اطلاعات نسخه **remote repository** رو با نسخه **local repository** مرج میکنه
@@ -370,7 +412,7 @@ git pull origin develop # Fetch and Merge branch develop from origin(سرور ر
 
 </div>
 
-### 3.1.15. ✅️Push
+### 5.1.15. ✅️Push
 
 قرار دادن دیتا به درون سرور از سیستم لوکال خودمان
 
@@ -379,7 +421,7 @@ git push origin master # در سرور «اُریجین» برنچ «مستر» 
 
 ```
 
-### 3.1.16. ✅️Rebase
+### 5.1.16. ✅️Rebase
 
 ```text
 ┌─────────────────────────────┐        ┌──────────────────────────────────────────┐                   
@@ -388,7 +430,6 @@ git push origin master # در سرور «اُریجین» برنچ «مستر» 
 │ D---E---F---G  main         │        │  D---E---F---G  main                     │     
 └─────────────────────────────┘        └──────────────────────────────────────────┘
 ```
-
 
 ```shell
 # شاخه ها
@@ -462,7 +503,7 @@ rebase: «git rebase» copies the commits from the current branch, and puts thes
 
 </div>
 
-### 3.1.17. ✅️Remote
+### 5.1.17. ✅️Remote
 
 کارهای مربوطه به پروژه سرور شبکه[میتوانیم دوتا ریموت داشته باشیم یکی مثلا نام «اوریجین» در سرور شرکت و دیگری مثلا در گیت‌هاب بنام «مای اوریجین»]
 
@@ -479,7 +520,7 @@ git remote add origin https://... #یک پروژه در سرور اضافه کن
 git remote add coworkers_repo https://github.com/sokanacademy/coworkers_repo.git
 ```
 
-### 3.1.18. ✅️Reset
+### 5.1.18. ✅️Reset
 
 برای خارج نمودن یک فایل استیج شده از دستور زیر استفاده می‌نماییم
 
@@ -495,7 +536,7 @@ git reset --hard #نادیده گرفتن تمام تغییرات لوکال
 
 </div>
 
-### 3.1.19. ✅️Rm
+### 5.1.19. ✅️Rm
 
 ```shell
 git rm FileName # حذف یک فایل از گیت و همچنین از فایل‌سیستم
@@ -513,7 +554,7 @@ git push                   # Push our rewritten, smaller commit
 
 ```
 
-### 3.1.20. ✅️Status
+### 5.1.20. ✅️Status
 
 نمایش وضعیت کنونی گیت
 
@@ -525,7 +566,7 @@ git log -p # مشاهده کارهایی که کردید با تفاوت دیف�
 git show [CommitHashName | TagName]
 ```
 
-### 3.1.21. ✅️Tag
+### 5.1.21. ✅️Tag
 
 - **tag**: برچسب زدن به روی یک کامیت و معمولا برای زمانی یک برچسب را روی کامیت میزنیم که بخواهیم راحت تر آن را پیدا کنیم یا اینکه مثلا در کامیت مورد نظر رلیز صورت گرفته است
 - توسط این تگ‌ها می‌توانیم پروژه را ورژن بندی نماییم و هرگاه بخواهیم به ورژن ۲ دسترسی یابیم آنگاه به آن کامیت «چک‌اوت» نماییم و ورژن را راه‌اندازی نماییم
@@ -545,9 +586,9 @@ git push origin <TagName> # تگ در پوش عادی به سرور اضافه �
 git push origin --tags # تگ در پوش عادی به سرور اضافه نمی‌شود ، با دستور روبرو تمام تگ‌ها را به سرور اضافه می‌کنیم
 ```
 
-### 3.1.22. ✅️Files
+### 5.1.22. ✅️Files
 
-#### 3.1.22.1. 📁️ .gitignore
+#### 5.1.22.1. 📁️ .gitignore
 
 - تنها یک فایل از نوع gitignore در تمام پروژه خواهیم داشت(می‌شود دوتا یا چند تا باشد ولی استاندارد نیست)
 - فایل مخفی gitignore فقط برای فایل‌هایی کاربرد دارد که untracked هستند یعنی هنوز با دستور git add به stage در گیت اضافه نشدند
@@ -622,9 +663,9 @@ touch .gitignore #go to the root of your local Git, and create it
 - [name?.file] #? matches a single non-specific character
 - [name[a-z].file] #[range] matches a single character in the specified range (in this case a character in the range of a-z, and also be numberic.)
 
-# 4. 🅰️ Monitoring
+# 6. 🅰️ Monitoring
 
-## 4.1. 🅱️ Glance
+## 6.1. 🅱️ Glance
 
 ```shell
 apt install glances python-bottle
@@ -635,9 +676,9 @@ glances -c <ip> #on the server side
 glances --browser #display all Glances servers available on network or defined in the configuration file
 ```
 
-## 4.2. 🅱️ Zabbix
+## 6.2. 🅱️ Zabbix
 
-## 4.3. 🅱️ Prometheus
+## 6.3. 🅱️ Prometheus
 
 مشابه زبیکس است که در سرور نصب میشود و داشتبور مانیتورینگ میدهد ولی با متریک بیشتر برای جزییات پردازه‌ها(مورد استفاده در دواپس برای CICD که یک جاب اتوماتیک از چه عناوین جزیی تاثیر پذیرفته است) و توسط ایجنت خود که در سیستم ها نصب می‌شود دیتا جمع آوری می‌کند و به سرور خود میدهد
 
@@ -653,9 +694,9 @@ glances --browser #display all Glances servers available on network or defined i
 
 </div>
 
-# 5. 🅰️ Email
+# 7. 🅰️ Email
 
-## 5.1. 🅱️ Concepts
+## 7.1. 🅱️ Concepts
 
 - ایمیل سرور در لینوکس به ۳نقش اساسی تقسیم می‌شوند(مرز آنها نزدیک‌به هم هستند و ممکن است یک برنامه کار دیگری را نیز انجام دهد)
     - [MTA]: مخفف MailTransferAgent است و کار آن ارسال ایمیل است
@@ -749,7 +790,7 @@ sudo /etc/init.d/postfix reload
 systemctl reload postfix
 ```
 
-## 5.2. 🅱️IMAP(Internet Message Access Protocol)
+## 7.2. 🅱️IMAP(Internet Message Access Protocol)
 
 - دریافت ایمیل تحت پروتکل imap از طریق کامند‌لاین که از پورت ۱۴۳ استفاده می‌کند
 
@@ -793,7 +834,7 @@ UNSUBSCRIBE Removes a mailbox from the list of active mailboxes
 
 ```
 
-## 5.3. 🅱️POP(Post Office Protocol)
+## 7.3. 🅱️POP(Post Office Protocol)
 
 - دریافت ایمیل POP3 از طریق کامند لاین که از پورت ۱۱۰ استفاده میکند
 
@@ -824,7 +865,7 @@ RSET Resets the session back to the start
 QUIT Terminates the POP3 session
 ```
 
-## 5.4. 🅱️SMTP(Simple Mail Transport Protocol)
+## 7.4. 🅱️SMTP(Simple Mail Transport Protocol)
 
 - پروتکلی برای ارسال ایمیل بین کلاینت و سرور یا بین سرورهای ایمیل سرور که از پورت ۲۵ استفاده می‌کند که دستورات ابتدایی پروتکل SMTP به شرح زیر است
     - HELO: Opening greeting from client
