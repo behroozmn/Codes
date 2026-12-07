@@ -82,24 +82,145 @@
 ![CICD3.png](./_srcFiles/Images/CICD3.png "CICD3.png")
 ![CICD2.jpg](./_srcFiles/Images/CICD2.jpg "CICD2.jpg")
 
-## 5.1. 🅱️PipeLine
+## 3.1. 🅱️PipeLine
 
-* مجموعه‌ای از تسک‌ها در قالب stage که هرکدام کار مستقل انجام می‌دهند
-* پایپ لاین از یک استیج شروع میشود و به یک استیج ختم می‌شود و پشت سر هم این استیج ها اجرا می‌شود و اگر خطا رخ دهد متوفق می‌شود و اگر صحیح اجرا شوند در نهایت به انتها خواهند رسید
-* هرکدام از استیج ها جاب های متفاوت و منحصر به خودشان را دارند که مثلا یک جاب تست باشد و یک جاب کامپایل باشد و هر چیز دیگر
-* هر استیج شامل مجموعه از از جاب‌هاست
-* sequential: همه جاب‌های یک استیج باید موفق باشند تا به استیج بعدی برود درغیر این صورت پایت‌لاین به انتها نمی‌رسد
-* automation: پایپ‌لاین‌ها بصورت اتوماتیک اجرا می‌شوند و نیاز به تداخل انسانی نیست
+* اپلیکیشن GitlabRunner وظیفه اجرای جاب‌ها را در پایپ‌لاین بر عهده دارد
+* sequential: همه جاب‌های یک stage باید موفق باشند تا به stage بعدی برود درغیر این صورت پایت‌لاین به انتها نمی‌رسد
+* automation: جاب‌ها در پایپ‌لاین به صورت اتوماتیک اجرا می‌شوند و نیاز به تداخل انسانی نیست(البته قابلیت وجود دارد)
+* Tag: تگها مشخص میکنند که یک راننر چه جاب‌هایی را اجرا نماید
+* بصورت پیشفرض pipeLine برروی sharedRunner اجرا می‌شود(اگر Runner مشخص نشده باشد)
+
 * پایپ لاین در روت یک ریپوزیتوری ساخته می‌شود
 * نام پیش‌فرض فایل کانفیگ پایپ‌لاین باید `.gitlab-ci.yaml` باشد
-* اگر برای یک جاب نام استیج تعریف نکنیم آن را بصورت پیش‌فرض در استیج تست قرار میدهد
-* استیج های رایج و معول در صنعت
-    * 1-Test:
-    * 2-Build:
-    * 3-Stage:
-    * 4-Prod:
 
 ![CICD_Phase.jpg](./_srcFiles/Images/CICD_Phase.jpg "CICD_Phase.jpg")
+
+```yaml
+stages: # ترتیب اجرای استیج‌ها را مشخص می‌کند
+  - pre
+  - build
+  - Test
+  - deploy
+  - post
+
+image: node #تعیین نام ایمیج که باید جاب‌ها در آن به اجرا درآید
+build-job1:
+  stage: build
+  script:
+    - echo "این پیام از جاب 1 از استیج بیلد می‌آید"
+
+test-job1:
+  stage: test
+  script:
+    - echo "این پیام از  جاب 1 از استیج تست است می‌آید"
+
+deploy-job1:
+  stage: deploy
+  script:
+    - echo "این پیام از  جاب 1 از استیج دیپلوی است می‌آید"
+
+deploy-job2:
+  stage: deploy
+  script:
+    - echo "این پیام از  جاب 2 از استیج دیپلوی است می‌آید"
+```
+
+### 3.1.1. ✅️ JOB
+
+* هرکدام از stage ها job های متفاوت و منحصر به خودشان را دارند که مثلا یک job تست باشد و یک job کامپایل باشد و هر چیز دیگر
+* توسط Tag می‌توانیم یک جاب را به Runner خاص بدهیم که تنها توسط آن Runner باید اجرا شود
+* در یک استیج تمام جاب‌ها بصورت موازی اجرا می‌شود
+* حتما باید همه جاب‌های استیج قبلی موفق باشند که به سراغ جاب‌های استیج بعدی برود(هنگامی که رفت همه را همزمان اجرا می‌کند)
+
+```yaml
+job:
+  tags:
+    - ruby
+```
+
+#### 3.1.1.1. ❇️ Artifact
+
+* هر جاب وقتی تمام میشود آنگاه همه چیز تمام و محیط پاک می‌شود و انگار که کاری انجام نشده است. برای نگهداری خروجی جاب و دادن آن به جاب دیگر یا استیج دیگر باید آن را بعنوان Artifact نگهداری نماییم
+* در GitLab CI/CD عنوان Artifact فایل‌هایی هستند که پس از اجرای یک جاب تولید می‌شوند و می‌توان آن‌ها را در بین جاب‌های مختلف به اشتراک گذاشت یا برای دانلود در دسترس قرار داد (مثل فایل بیلد، گزارش تست، لاگ‌ها و ...).
+
+```yaml
+build_app:
+  stage: build
+  script:
+    - npm install
+    - npm run build
+
+  artifacts:
+    paths:
+      - build/
+      - logs/
+    exclude: # این فایل‌ها از artifact حذف می‌شوند
+      - build/**/*.log
+      - logs/debug/
+    expire_in: 30 days
+    when: on_success      # وضعیت جاب در چه حالتی بود انجام شود: on_success | on_failure | always
+
+```
+
+### 3.1.2. ✅️ Executer
+
+### 3.1.3. ✅️ STAGE
+
+* مجموعه‌ای از تسک‌ها در قالب stage که هرکدام کار مستقل انجام می‌دهند
+  ش* هر stage شامل مجموعه از jobهاست
+* پایپ لاین از یک stage شروع میشود و به یک stage ختم می‌شود و پشت سر هم این stage ها اجرا می‌شود و اگر خطا رخ دهد متوفق می‌شود و اگر صحیح اجرا شوند در نهایت به انتها خواهند رسید
+* اگر برای یک job نام stage تعریف نکنیم آن را بصورت پیش‌فرض در stage تست قرار میدهد
+
+  استیج های رایج و معول در صنعت
+
+1. pre
+2. build
+3. Test
+4. deploy
+5. post
+
+ ```yaml
+stages: # ترتیب اجرای استیج‌ها را مشخص می‌کند
+  - pre
+  - build
+  - Test
+  - deploy
+  - post
+
+build-job1:
+  stage: build
+  script:
+    - echo "این پیام از جاب 1 از استیج بیلد می‌آید"
+
+test-job1:
+  stage: test
+  script:
+    - echo "این پیام از  جاب 1 از استیج تست است می‌آید"
+
+deploy-job1:
+  stage: deploy
+  script:
+    - echo "این پیام از  جاب 1 از استیج دیپلوی است می‌آید"
+
+deploy-job2:
+  stage: deploy
+  script:
+    - echo "این پیام از  جاب 2 از استیج دیپلوی است می‌آید"
+```
+
+### 3.1.4. ✅️ GitlabRubber
+
+* می‌توانیم یک رانر ایجاد شده شخصی را به گیت سازمانی شرکتی یا gitlab.com وصل نماییم
+* یک سرور گیت می‌تواند چندین رانر کاستوم شده داشته باشد
+* بهتر است که GitlabRunner جدا از GitlabInstance باشد
+* قابلتی نصب GitlabRunner برروی هر سیستم عاملی که امکان کامپایل(باینری کردن) زبان go را داشته باشد
+* بصورت توصیه شده وزٰن Gitlab با ورژن GitlabRunner باید یکسان باشد
+* وقتی یک Runner را Register می‌نماییم آنگاه باید یک اجرا کننده یا Executer برای آن انتخاب نماییم
+
+* ۳نوع محدودیت دسترسی Runner وجود دارد
+    1. Instance Runners: قابل استفاده برای همه پروژه‌ها
+    2. Group Runners: قابل استفاده برای همه پروژه‌ها و زیرگروه‌های یک گروه
+    3. Project Runners: مختص یک پروژه
 
 # 4. 🅰️ TaskManager
 
@@ -182,7 +303,8 @@ git blame fileName     # نمایش تاریخچه تغییرات فایل مو�
 - **branch**: شاخه‌های گیت
 - شاخه های محلی در مسیر`/git/refs/heads./.` ذخیره می شود. اجرای دستور `git branch` یک لیست از مرجع های شاخه محلی تولید می کند.
 - شاخه های سرور در مسیر`/git/refs/remotes./.` ذخیره می شود.
-- **master**: برنچ اصلی در بدو ساختن یک پروژه گیت[هر پروژه بصورت پیش‌فرض یک برنچ دارد که نام آن مستر است]
+- **master** or **main**: برنچ اصلی در بدو ساختن یک پروژه گیت[هر پروژه بصورت پیش‌فرض یک برنچ دارد که نام آن مستر است]
+    - نام شاخه (branch) پیش‌فرض پروژه است. در نسخه‌های قدیمی‌تر GitLab، این شاخه master نام داشت، اما الان main استاندارد است.
 - **remote**: پروژه موجود در بستر شبکه رو می‌گویند
 - **Origin**: می‌توان دو تا ریموت داشت یعنی اولی در سرور شرکت با نام «اُریجین» و دیگری در مثلا سرور گیت‌هاب با نام «مای اُریجین» که برای این کار باید از دستور زیر استفاده نمایید
     - **حالت اول**: پروژه در شرکت موجود است و شما آن را کلون کرده اید. پس یک ریموت داریم و باید ریموت دوم را تولید نمایید
@@ -384,9 +506,9 @@ git push origin branch1
 ```
 
 ```shell
-# fast-forward(--ff): وقتی تغییرات نداشته باشد یا کم باشد دراین صورت برای ادغام، کامیت جدید ایجاد نمیکند
-# no-fast-forward(--no-ff): ایجاد کامیت جدید و قابل دسترس برای هر دو برنچ
-# --abort حذف عملیات مرج در زمانی که یک کانفلیکتی رخ داده است
+# 4. fast-forward(--ff): وقتی تغییرات نداشته باشد یا کم باشد دراین صورت برای ادغام، کامیت جدید ایجاد نمیکند
+# 5. no-fast-forward(--no-ff): ایجاد کامیت جدید و قابل دسترس برای هر دو برنچ
+# 6. --abort حذف عملیات مرج در زمانی که یک کانفلیکتی رخ داده است
 git merge --abort <branch-name>
 git merge --no-commit <branch-name>
 checkout main git merge --no-ff -m "Merge branch Develop into main" Develop # هرچند در وضعیت «فست‌فوروارد[عدم ساخت کامیت جدید بخاطر نبودن تفاوت بین دو برنچ]» هستیم، اما سیستم را ملزم به ایجاد کامیت می‌کنیم
@@ -421,9 +543,9 @@ git fetch; git merge origin/master; # ✅️
 
 git pull <RemoteName> <localBranch> # Fetch and Merge branch localBranch from RemoteBranch
 git pull origin [master|develop|bug|...] 
-# 1️⃣️:تمام تغییرات شاخه لوکال(مستر یا دِوِلُپ یا باگ یا هرچیزی دیگر) را از سرور گیت بگیر و در ریپوزیتوری ریموت(موجود در سیستم لوکال) بروزرسانی کن
-# 2️⃣️:تغییرات آورده شده را در شاخه لوکال نیز اعمال کن یعنی مرج کن
-# 3️⃣️:اگر تغییرات تعارض داشت پیام بده تا توسط کاربر این تعارض مرتفع گردد
+# 7. 1️⃣️:تمام تغییرات شاخه لوکال(مستر یا دِوِلُپ یا باگ یا هرچیزی دیگر) را از سرور گیت بگیر و در ریپوزیتوری ریموت(موجود در سیستم لوکال) بروزرسانی کن
+# 8. 2️⃣️:تغییرات آورده شده را در شاخه لوکال نیز اعمال کن یعنی مرج کن
+# 9. 3️⃣️:اگر تغییرات تعارض داشت پیام بده تا توسط کاربر این تعارض مرتفع گردد
 git pull MyGithub DevMohammadinasab # Fetch and Merge LocalBranch DevMohammadinasab from MyGithub(ServerName)
 git pull origin develop # Fetch and Merge branch develop from origin(سرور ریموت که نام آن را اوریجین گذاشته‌ایم)
 ```
@@ -455,21 +577,21 @@ git push origin master # در سرور «اُریجین» برنچ «مستر» 
 ```
 
 ```shell
-# شاخه ها
-# main: A --- B --- C
-# feature: D --- E
+# 10. شاخه ها
+# 11. main: A --- B --- C
+# 12. feature: D --- E
 
-# Rebase
+# 13. Rebase
 git checkout feature
 git rebase main
-# A --- B --- C  (main)
-#                    \
-#                      D' --- E' (feature)
+# 14. A --- B --- C  (main)
+# 15. \
+# 16. D' --- E' (feature)
 
-# Merge
+# 17. Merge
 git checkout main
 git merge feature
-# A --- B --- C --- D' --- E' (main)
+# 18. A --- B --- C --- D' --- E' (main)
 
 ```
 
@@ -481,8 +603,8 @@ git merge feature
 
 ```shell
 $git checkout Feature; git rebase master # Rebase the Feature into master 
-# کل شاخه «فیچر» روی شاخه مستر منتقل شود
-# این کار از طریق بازنویسی سابقه پروژه با ایجاد کامیت‌های تازه برای هر کامیت در شاخه  مستر صورت می‌گیرد
+# 19. کل شاخه «فیچر» روی شاخه مستر منتقل شود
+# 20. این کار از طریق بازنویسی سابقه پروژه با ایجاد کامیت‌های تازه برای هر کامیت در شاخه  مستر صورت می‌گیرد
 ```
 
 - standard rebase:
@@ -503,10 +625,10 @@ $git checkout Feature; git rebase master # Rebase the Feature into master
 
 ```shell
 git checkout Feature; git rebase -i master # [OR] git rebase --interactive master # دستورهای فوق باعث باز شدن ویرایشگر می‌شود و همه کامیت‌هایی که باید منتقل شوند، برای اصلاحات فهرست می‌شوند
-# out:replace pick with [fixup | squash | edit | pick | reword | exec | drop]
-#     pick 22d6d7c Commit message#1
-#     pick 44e8a9b Commit message#2
-#     pick 79f1d2h Commit message#3
+# 21. out:replace pick with [fixup | squash | edit | pick | reword | exec | drop]
+# 22. pick 22d6d7c Commit message#1
+# 23. pick 44e8a9b Commit message#2
+# 24. pick 79f1d2h Commit message#3
 
 ```
 
@@ -538,7 +660,7 @@ git remote origin myOrigin
 git remote show <RemoteName[origin|myOrigin]>
 git remote show origin # show info about remote o
 
-# اگر پروژه تا اکنون درحال کار بصورت لوکال است وبخواهیم به سرور انتقال بدهیم به روش زیر افدام نمایید
+# 25. اگر پروژه تا اکنون درحال کار بصورت لوکال است وبخواهیم به سرور انتقال بدهیم به روش زیر افدام نمایید
 git remote add origin https://... #یک پروژه در سرور اضافه کن و نام آن را «اریجین» بگذار و آدرس آن هم فلان است و نکته این است که قبل از پوش به سرور اضافه نخواهد شد و باید حتما پوش کنیم
 git remote add coworkers_repo https://github.com/sokanacademy/coworkers_repo.git
 ```
@@ -599,10 +721,10 @@ git show [CommitHashName | TagName]
 git tag #نمایش تگ‌های فعلی پروژه
 git tag -a <TagName> -m "<Message>" #افزودن تگ به کامیت فعلی
 git tag -a v2.0 -m "Release for ..."
-# [-m] پیغامی که برای یک تگ بعنوان توضیحات اضافی می‌نویسیم
-# [-a] معرف «اَنوتِیت»است که نام یک تگ را مشخص می‌کند
+# 26. [-m] پیغامی که برای یک تگ بعنوان توضیحات اضافی می‌نویسیم
+# 27. [-a] معرف «اَنوتِیت»است که نام یک تگ را مشخص می‌کند
 git tag -a v1.8 <CommitHashName> # افزودن تک به یک کامیت موجود
-# 6. در اینجا یک صفحه باز می‌شود و توضیحات می‌خواهد
+# 28. در اینجا یک صفحه باز می‌شود و توضیحات می‌خواهد
 git tag -l "v*" # هر تگی که با وی شروع می‌شود را لیست کند
 git show <tagName>
 git push origin <TagName> # تگ در پوش عادی به سرور اضافه نمی‌شود و باید توسط نام تگ آن را به سرور اضافه نماییم
@@ -773,19 +895,19 @@ glances --browser #display all Glances servers available on network or defined i
 ```shell
 
 
-# Ubuntu
+# 29. Ubuntu
 sudo apt-get install postfix libsasl2 ca-certificates libsasl2-modules
 
-#Fedora
+# 30. Fedora
 yum install cyrus-sasl postfix ca-certificates
 
-# این ها رو هم نصبشون اختیاری هستش
+# 31. این ها رو هم نصبشون اختیاری هستش
 dovecot system-switch-mail system-switch-mail-gnome
 
-# حالا تنظیمات postfix رو برای افزودن تغییرات ادیت می کنیم
+# 32. حالا تنظیمات postfix رو برای افزودن تغییرات ادیت می کنیم
 sudo nano /etc/postfix/main.cf
 
-# این خط ها رو بهش اضافه می کنیم
+# 33. این خط ها رو بهش اضافه می کنیم
 relayhost = [smtp.gmail.com]:587
 smtp_sasl_auth_enable = yes
 smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd
@@ -793,22 +915,22 @@ smtp_sasl_security_options = noanonymous
 smtp_tls_CAfile = /etc/postfix/cacert.pem
 smtp_use_tls = yes
 
-# حالا نام کاربری و رمز عبور اکانتی که در جیمیل ساختیم رو ست می کنیم
+# 34. حالا نام کاربری و رمز عبور اکانتی که در جیمیل ساختیم رو ست می کنیم
 sudo nano /etc/postfix/sasl_passwd
 [smtp.gmail.com]:587 user.name@gmail.com:password
 
-#‌حالا sasl password رو فعال می کنیم
+# 35. ‌حالا sasl password رو فعال می کنیم
 sudo chmod 400 /etc/postfix/sasl_passwd
 sudo postmap /etc/postfix/sasl_passwd
 
-#‌نیاز به certifcate داریم پس می سازیمشون
+# 36. ‌نیاز به certifcate داریم پس می سازیمشون
 openssl req -new -x509 -keyout cakey.pem -out cacert.pem -days 3650
 openssl req -nodes -new -x509 -keyout sendmail.pem -out sendmail.pem -days 3650
 
-#‌می تونیم از فایل /usr/share/ssl/ca-bundle.crt هم استفاده کنیم به هر ترتیب باید این دستور رو بزنیم
+# 37. ‌می تونیم از فایل /usr/share/ssl/ca-bundle.crt هم استفاده کنیم به هر ترتیب باید این دستور رو بزنیم
 cat /etc/ssl/certs/[created_cert.pem] | sudo tee -a /etc/postfix/cacert.pem
 
-# حال postfix رو ریلود می کنیم
+# 38. حال postfix رو ریلود می کنیم
 sudo /etc/init.d/postfix reload
 systemctl reload postfix
 ```
