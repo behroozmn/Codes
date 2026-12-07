@@ -143,7 +143,23 @@ job:
 * هر جاب وقتی تمام میشود آنگاه همه چیز تمام و محیط پاک می‌شود و انگار که کاری انجام نشده است. برای نگهداری خروجی جاب و دادن آن به جاب دیگر یا استیج دیگر باید آن را بعنوان Artifact نگهداری نماییم
 * در GitLab CI/CD عنوان Artifact فایل‌هایی هستند که پس از اجرای یک جاب تولید می‌شوند و می‌توان آن‌ها را در بین جاب‌های مختلف به اشتراک گذاشت یا برای دانلود در دسترس قرار داد (مثل فایل بیلد، گزارش تست، لاگ‌ها و ...).
 
+| زیرکلید     | کار                                                 | نوع / مقادیر                                | پیش‌فرض                     | نکته کلیدی                                                            |
+|-------------|-----------------------------------------------------|---------------------------------------------|-----------------------------|-----------------------------------------------------------------------|
+| `paths`     | چه فایل‌هایی ذخیره شود                              | لیست مسیر (glob مجاز)                       | —                           | نسبت به ریشه ریپو؛ **بازگشتی** است                                    |
+| `exclude`   | چه فایل‌هایی از آرشیو حذف شود                       | لیست glob                                   | —                           | **بازگشتی نیست** → برای محتویات پوشه `dir/**/*`                       |
+| `untracked` | افزودن همه فایل‌های untracked گیت                   | `true` / `false`                            | `false`                     | با `exclude` قابل پالایش است                                          |
+| `expire_in` | عمر آرشیو                                           | `'1 week'`, `'30 days'`, `never`            | تنظیم سرور (معمولاً ۳۰ روز) | آرتیفکت آخرین پایپ‌لاین هر شاخه صرف‌نظر از این مقدار نگه داشته می‌شود |
+| `name`      | نام فایل zip دانلودی                                | رشته + متغیر CI                             | `artifacts`                 | مثل `"build-$CI_COMMIT_SHORT_SHA"`                                    |
+| `when`      | شرط آپلود آرتیفکت                                   | `on_success` / `on_failure` / `always`      | `on_success`                | برای لاگ دیباگ و گزارش تست → `always`                                 |
+| `reports`   | فایل‌هایی که **گیتلب می‌خواند و در UI نشان می‌دهد** | junit, coverage_report, dotenv, ...         | —                           | در zip دانلودی **نمی‌آید**؛ برای دانلود، `paths` هم بده               |
+| `expose_as` | لینک دانلود آرتیفکت در صفحه MR                      | رشته (برچسب لینک)                           | —                           | **باید** با `paths` ترکیب شود                                         |
+| `access`    | چه کسانی اجازه دانلود دارند                         | `all` / `developer` / `maintainer` / `none` | `all`                       | جایگزین `public` منسوخ                                                |
+| `public` ⚠️ | دسترسی عمومی (قدیمی)                                | `true` / `false`                            | `true`                      | از 16.11 **منسوخ** → به‌جایش `access`                                 |
+
 ```yaml
+# ╔═══════════╗
+# ║ sample 1️⃣️ ║
+# ╚═══════════╝
 build_app:
   stage: build
   script:
@@ -160,7 +176,179 @@ build_app:
     expire_in: 30 days
     when: on_success      # وضعیت جاب در چه حالتی بود انجام شود: on_success | on_failure | always
 
+# ╔═══════════╗
+# ║ sample 2️⃣️ ║
+# ╚═══════════╝
+stages:
+  - test
+
+python_tests:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - pip install -e . pytest pytest-cov   # نصب پروژه + ابزار تست
+    - pytest --junitxml=report.xml --cov=myapp --cov-report=xml:coverage.xml  # ساخت دو گزارش
+    - echo "Test run finished" > summary.txt   # یک فایل ساده برای لینک MR
+  artifacts:
+    when: always                  # حتی اگر تست‌ها fail شوند ذخیره شود
+    untracked: true               # هر فایل جدیدِ untracked گیت هم اضافه شود
+    paths:
+      - report.xml                # فایل‌های مشخص (برای دانلود دستی)
+      - coverage.xml
+      - summary.txt
+    exclude:
+      - "**/__pycache__/**/*"     # از untrackedها، کش پایتون حذف شود
+      - "**/*.pyc"
+      - ".pytest_cache/**/*"
+    name: "test-$CI_COMMIT_SHORT_SHA"   # نام فایل zip دانلودی
+    expire_in: 1 week             # عمر آرشیو
+    expose_as: "Test Summary"     # لینک آرتیفکت با این برچسب در صفحه MR
+    access: developer             # فقط Developer و بالاتر بتوانند دانلود کنند
+    reports:
+      junit: report.xml           # نتایج تست در تب Tests
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml        # درصد پوشش کد در MR
 ```
+
+##### 3.1.1.1.1. Ⓜ️ dependencies
+
+هر جاب که اجرا میشود در یک محیط کاملا ایزوله و پاک و خالی اجرا میشود پس یعنی جاب دوم، هیچ‌کدام از فایل‌های جاب اول را ندارد...(همینطور همه جاب‌ها) مگر اینکه آن فایل‌ها artifact شده باشند
+
+```yaml
+stages:
+  - build
+  - test
+
+build_package:
+  stage: build
+  script:
+    - mkdir dist && echo "app" > dist/app.whl   # بسته پایتون ساخته شد
+  artifacts:
+    paths:
+      - dist/          # این مسیر باقی می‌ماند و حذف نمی‌شود
+
+build_docs:
+  stage: build
+  script:
+    - echo "guide" > docs.txt
+  artifacts:
+    paths:
+      - docs.txt       # این مسیر باقی می‌ماند و حذف نمی‌شود
+
+test_job:
+  stage: test
+  script:
+    - ls        # خروجی هر دو جاب بالا یعنی هر دوفایل موجود است
+
+# ----------- اگر بخواهیم تعیین کنیم که کدام فایل را می‌خواهیم-----------
+test_job:
+  stage: test
+  dependencies:
+    - build_package   # فقط فایل‌های این جاب را بیاور ---->  # dependencies: []  یعنی هیچ فایلی از هیچ‌کدام از جاب‌ها را نمیخواهم
+  script:
+    - ls
+```
+
+##### 3.1.1.1.2. Ⓜ️ Needs
+
+در حالت عادی، گیتلب استیج به استیج جلو می‌رود و تا همه جاب‌های استیج اول تمام نشوند، هیچ جابی در استیج دوم شروع نمی‌شود. یعنی اگر یک جاب کُند در استج اول داشته باشی، همه باید معطلش بمانند. با گزینه `needs` می‌گویی «من فقط منتظر این جاب مشخص می‌مانم، بقیه برایم مهم نیستند.» و بعد توسط `artifacts: true` یا `artifacts: false` مشخص می‌کنی که فایلش را می‌خواهی یا نه.
+
+* گزینه needs دو کار می‌کند:
+    * زمان شروع را جلو می‌اندازد
+    * کنترل می‌کند فایل بگیری یا نه
+
+```yaml
+stages:
+  - build
+  - test
+
+build_package:
+  stage: build
+  script:
+    - mkdir dist && echo "app" > dist/app.whl   # سریع: ۱ دقیقه‌ای تمام می‌شود
+  artifacts:
+    paths:
+      - dist/
+
+build_docs:
+  stage: build
+  script:
+    - sleep 600        # کند: ۱۰ دقیقه طول می‌کشد!
+    - echo "guide" > docs.txt
+  artifacts:
+    paths:
+      - docs.txt
+```
+
+درحالت sample1️⃣️ که عادی باشد جاب `test_job` بعد از ۱۰ دقیقه که کل استیج بیلد تمام شد شروع میشود فایل های `dist/app.whl` و `docs.txt` همراه می‌آید
+
+```yaml
+# ╔═══════════╗
+# ║ sample 1️⃣️ ║
+# ╚═══════════╝
+
+test_job:
+  stage: test
+  script:
+    - ls
+
+```
+
+در حالت sample2️⃣️ که `artifacts: true` است جاب `test_job` بعد از یک دقیقه شروع می‌شود فایل `dist/app.whl` را می‌بینیم و منتظر فایل `docs` نمی‌ماند
+
+* حالت `needs: [build_package]` به منزله تعریف `- job: build_package` و `artifacts: true` در بلاک `needs` است
+
+```yaml
+# ╔═══════════╗
+# ║ sample 2️⃣️ ║ artifacts: true
+# ╚═══════════╝
+
+test_job:
+  stage: test
+  needs:
+    - job: build_package
+      artifacts: true    # فایلش را هم بیاور (این پیش‌فرض است، نوشتنش اختیاری)
+  script:
+    - ls
+```
+
+درحالت sample3️⃣️ که `artifacts: false` قرار داده شده است جاب `test_job` بعد از یک دقیقه شروع می‌شود و هیچ فایلی به همراه نمی‌آورد
+
+* همراه نیاوردن دیتا و فایل تنها هنگامی به کار می‌آید که مطمئن شویم بیلد موفق بوده در مواردی نظیر جاب‌های گزارش دادن از یک رویدادی
+
+```yaml
+# ╔═══════════╗
+# ║ sample 3️⃣️ ║ artifacts: false
+# ╚═══════════╝
+test_job:
+  stage: test
+  needs:
+    - job: build_package
+      artifacts: false   # منتظرش بمان، ولی فایلش را نگیر
+  script:
+    - ls
+```
+
+درحالت sample4️⃣️ که `needs: []` قرار داده شده است جاب `test_job` فوراً و در ثانیه صفر(همراه با خودِ استیج build) شروع می‌شود و هیچ فایلی به همراه نمی‌آورد
+
+```yaml
+# ╔═══════════╗
+# ║ sample 4️⃣️ ║ needs: []
+# ╚═══════════╝
+test_job:
+  stage: test
+  needs: [ ]      # منتظر هیچ‌کس نمان!
+  script:
+    - ls
+```
+
+| کلیدواژه                      | انتظار                 | فایل          |
+|-------------------------------|------------------------|---------------|
+| هیچی                          | همه جاب‌های استیج قبلی | همه فایل‌ها ✅ |
+| `needs: [build_package]`      | فقط build_package      | فقط فایل آن ✅ |
+| `needs:` + `artifacts: false` | فقط build_package      | هیچ ❌         |
+| `needs: []`                   | هیچ‌کس (فوراً)         | هیچ ❌         |
 
 ### 3.1.2. ✅️ Executer
 
