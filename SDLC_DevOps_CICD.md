@@ -132,6 +132,7 @@ deploy-job2:
 * توسط Tag می‌توانیم یک جاب را به Runner خاص بدهیم که تنها توسط آن Runner باید اجرا شود
 * در یک استیج تمام جاب‌ها بصورت موازی اجرا می‌شود
 * حتما باید همه جاب‌های استیج قبلی موفق باشند که به سراغ جاب‌های استیج بعدی برود(هنگامی که رفت همه را همزمان اجرا می‌کند)
+* اگر عبار `when: never` را در یک جاب قرار دهید آنگاه این جاب هیچکاه اجرا نمی‌شود
 
 ```yaml
 job:
@@ -478,7 +479,7 @@ debug_variables:
 | **`CI_RUNNER_TAGS`**            | تگ‌های اختصاص‌یافته به Runner (به‌صورت رشته کاما-جداشده). برای فهمیدن اینکه جاب کجا اجرا شده مفید است. | `docker, linux, prod`   |
 | **`CI_RUNNER_EXECUTABLE_ARCH`** | معماری سیستم‌عامل رانر. برای اجرای باینری‌های خاص بر اساس معماری (مثل arm64 در برابر amd64) حیاتی است. | `linux/amd64`           |
 
-### 3.1.2. ✅️ YAML_Anchors and Aliases
+#### 3.1.1.3. ❇️ YAML_Anchors and Aliases
 
 در GitLab CI/CD، فایل .gitlab-ci.yml بر اساس استاندارد YAML نوشته می‌شود. YAML دو قابلیت بسیار قدرتمند به نام Anchors و Aliases دارد که به همراه Hidden Jobs (جاب‌های مخفی)، امکان ساخت Job Template را فراهم می‌کنند. این قابلیت‌ها باعث کاهش تکرار کد (DRY Principle)، خوانایی بیشتر و نگهداری آسان‌تر پایپ‌لاین می‌شوند.
 
@@ -527,9 +528,125 @@ job2:
     - echo "Job 2"
 ```
 
-### 3.1.3. ✅️HiddenJobs
+#### 3.1.1.4. ❇️ HiddenJobs or JobTemplates
 
-### 3.1.4. ✅️ STAGE
+هر جابی که نام آن با نقطه (.) شروع شود، یک Hidden Job محسوب می‌شود و به دو روش مورد استفاده قرار می‌گیرند
+
+* در پایپ‌لاین اجرا نمی‌شوند
+* به عنوان Template قابل استفاده هستند
+* می‌توانند با extends یا <<: ارث‌بری شوند
+* نام آن‌ها در UI گیت‌لب نمایش داده نمی‌شود
+* استفاده از extends به جای `<<:` زیرا روش مدرن‌تر و خواناتر است.
+
+روش 1️⃣️ اسفاده از Job Templates که استفاده از extends است و روش پیشنهادی GitLab می‌باشد
+
+```yaml
+.base_python_job: # تعریف Template مخفی
+  image: python:3.8.0-slim
+  before_script:
+    - pip install -r requirements.txt
+  artifacts:
+    when: always
+
+lint_test: # ارث‌بری از Template
+  extends: .base_python_job
+  stage: test
+  script:
+    - flake8 --format=html --htmldir=flake_reports/
+  artifacts:
+    paths:
+      - flake_reports/
+
+pytest:
+  extends: .base_python_job
+  stage: test
+  script:
+    - pytest --html=pytest_reports/report.html
+  artifacts:
+    paths:
+      - pytest_reports/
+```
+
+روش 2️⃣️ اسفاده از Job Templates که استفاده از YAML Merge Key (<<:) می‌باشد
+
+```yaml
+.base_deploy: &base_deploy_config
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+deploy_stage:
+  <<: *base_deploy_config
+  stage: deploy staging
+  script:
+    - docker pull $IMAGE_TAG
+    - docker push $HEROKU_STAGING
+
+deploy_production:
+  <<: *base_deploy_config
+  stage: deploy production
+  script:
+    - docker pull $IMAGE_TAG
+    - docker push $HEROKU_PRODUCTION
+```
+
+#### 3.1.1.5. ❇️ Disable Job
+
+روش 1️⃣️: تغییر نام به Hidden Job
+
+```yaml
+lint_test: # این جاب اجرا می‌شود
+  stage: test
+  script:
+    - flake8 .
+
+.lint_test: # این جاب اجرا نمی‌شود (غیرفعال شده)
+  stage: test
+  script:
+    - flake8 .
+```
+
+روش 2️⃣️: استفاده از `when: neve`
+
+```yaml
+lint_test:
+  stage: test
+  script:
+    - flake8 .
+  when: never  # این جاب هیچ‌گاه اجرا نمی‌شود
+```
+
+روش 3️⃣️: استفاده از بلاک `rules` یا `only/excep`
+
+```yaml
+lint_test:
+  stage: test
+  script:
+    - flake8 .
+  rules:
+    - when: never  # غیرفعال کردن با rules
+
+# یا
+lint_test:
+  stage: test
+  script:
+    - flake8 .
+  only:
+    - never  # syntax قدیمی‌تر
+```
+
+روش 4️⃣️: کامنت کردن
+
+```yaml
+# lint_test:
+#   stage: test
+#   script:
+#     - flake8 .
+```
+
+### 3.1.2. ✅️ STAGE
 
 * مجموعه‌ای از تسک‌ها در قالب stage که هرکدام کار مستقل انجام می‌دهند
 * هر stage شامل مجموعه از jobهاست
@@ -566,8 +683,7 @@ deploy-job2:
     - echo "این پیام از  جاب 2 از استیج دیپلوی است می‌آید"
 ```
 
-
-### 3.1.5. ✅️Environment
+### 3.1.3. ✅️Environment
 
 * create Environment from
     * Gitlab UI in project
@@ -575,7 +691,7 @@ deploy-job2:
 * اگر یک environment را re-Deploy کنیم تنها همان ایتیج مجددا اجرام میشود و همه استج ها و جاب ها اجرا نمیشود
 *
 
-### 3.1.6. ✅️ Deploy
+### 3.1.4. ✅️ Deploy
 
 با کافیگ زیر اگر در برنچ غیر مستر که از نوع protected است کامیت کنیم خودکار استیج های test بعد build بعد deploy staging بعد automatedTesting انجام می‌شود. ولی وقتی در برنچ master عمل merge را انجام دهیم آگاه استج‌های test بعد build بعد deploy staging بعد automatedTesting و بعد deploProduct انجام می‌شود(البته در صورت صحیح بودن جاب‌ها)
 
@@ -672,7 +788,7 @@ deploy_production:
     - master
 ```
 
-### 3.1.7. ✅️ GitlabRunner
+### 3.1.5. ✅️ GitlabRunner
 
 * می‌توانیم یک رانر ایجاد شده شخصی را به گیت سازمانی شرکتی یا gitlab.com وصل نماییم
 * یک سرور گیت می‌تواند چندین رانر کاستوم شده داشته باشد
