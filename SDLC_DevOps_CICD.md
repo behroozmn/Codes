@@ -407,8 +407,6 @@ debug_variables:
 | **`CI_COMMIT_AUTHOR`**     | نام و ایمیل نویسنده کامیت.                                                                                            | `Ali <ali@example.com>`   |
 | **`CI_COMMIT_BEFORE_SHA`** | هش کامیت قبلی. برای مقایسه و یافتن فایل‌های تغییر کرده بین دو کامیت (مثلاً برای linting انتخابی) استفاده می‌شود.      | `b2c3d4e5f6a1...`         |
 
----
-
 اطلاعات پروژه و سرور (Project & Server Information): برای ساخت مسیرهای داینامیک، لینک‌دهی و اسکریپت‌نویسی مستقل از نام پروژه.
 
 | نام متغیر                   | شرح کامل و حرفه‌ای                                                                             | مثال مقدار                           |
@@ -422,8 +420,6 @@ debug_variables:
 | **`CI_PROJECT_NAMESPACE`**  | نام فضای نام (Namespace) پروژه که می‌تواند نام کاربر یا نام گروه باشد.                         | `my-group`                           |
 | **`CI_PROJECT_VISIBILITY`** | سطح دسترسی پروژه. برای اعمال قوانین امنیتی مختلف بر اساس عمومی/خصوصی بودن پروژه مفید است.      | `public`, `internal`, `private`      |
 | **`CI_SERVER_URL`**         | آدرس پایه سرور گیت‌لب (شامل پروتکل).                                                           | `https://gitlab.com`                 |
-
----
 
 اجرای پایپ‌لاین و جاب (Pipeline & Job Execution): این دسته برای دیباگ، نوشتن `rules` هوشمند و اجرای تست‌های موازی (Parallel Testing) حیاتی است.
 
@@ -439,8 +435,6 @@ debug_variables:
 | **`CI_PIPELINE_TRIGGERED`** | اگر پایپ‌لاین توسط یک پایپ‌لاین دیگر (downstream) یا API تریگر شده باشد، `true` است.           | `true` یا `false`                                            |
 | **`CI_JOB_URL`**            | لینک مستقیم به صفحه لاگ همین جاب در رابط کاربری گیت‌لب.                                        | `https://gitlab.com/.../jobs/98765432`                       |
 
----
-
 مرج ریکوئست‌ها (Merge Requests): اختصاصی برای پایپ‌لاین‌هایی که روی MRها اجرا می‌شوند (برای بررسی کد قبل از مرج).
 
 | نام متغیر                                 | شرح کامل و حرفه‌ای                                                 | مثال مقدار                         |
@@ -450,8 +444,6 @@ debug_variables:
 | **`CI_MERGE_REQUEST_TARGET_BRANCH_NAME`** | نام شاخه‌ای که تغییرات قرار است به آن مرج شود (شاخه مقصد).         | `main`                             |
 | **`CI_MERGE_REQUEST_PROJECT_URL`**        | آدرس پروژه‌ای که MR در آن باز شده است.                             | `https://gitlab.com/group/project` |
 | **`CI_OPEN_MERGE_REQUESTS`**              | لیست MRهای باز مرتبط با این کامیت/شاخه (به صورت رشته کاما-جداشده). | `group/project!42`                 |
-
----
 
 رجیستری کانتینر و پروکسی وابستگی‌ها (Registry & Dependency Proxy): برای ساخت، احراز هویت و پوش ایمیج‌های داکر به صورت امن و خودکار.
 
@@ -464,8 +456,6 @@ debug_variables:
 | **`CI_DEPENDENCY_PROXY_SERVER`**             | آدرس سرور Dependency Proxy گیت‌لب (برای کش کردن ایمیج‌های داکر عمومی مثل `node:18` و کاهش مصرف پهنای باند).                                   | `gitlab.com:443`                                      |
 | **`CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX`** | پیشوند مسیر برای کش کردن ایمیج‌ها از طریق پروکسی گروه.                                                                                        | `gitlab.com:443/my-group/dependency_proxy/containers` |
 
----
-
 محیط‌ها و استقرار (Environments & Deployments): برای مدیریت دیپلوی به محیط‌های مختلف (Staging, Production) و ردیابی آن‌ها.
 
 | نام متغیر                 | شرح کامل و حرفه‌ای                                                                                                                     | مثال مقدار                         |
@@ -475,8 +465,6 @@ debug_variables:
 | **`CI_ENVIRONMENT_URL`**  | آدرس URL تعریف‌شده برای محیط در تنظیمات جاب.                                                                                           | `https://prod.example.com`         |
 | **`CI_ENVIRONMENT_TIER`** | سطح محیط (اگر تعریف شده باشد). گیت‌لب به صورت خودکار رفتارهای خاصی (مثل پاک کردن محیط‌های غیر production) را بر این اساس تنظیم می‌کند. | `production`, `staging`, `testing` |
 | **`CI_DEPLOY_USER`**      | نام کاربری که عملیات دیپلوی را انجام می‌دهد (معمولاً یک سرویس اکانت خاص).                                                              | `gitlab-deploy`                    |
-
----
 
 اطلاعات کاربر و رانر (User & Runner Information): برای شخصی‌سازی لاگ‌ها، اطلاع‌رسانی‌ها و دیباگ مشکلات مربوط به زیرساخت اجرا.
 
@@ -490,26 +478,66 @@ debug_variables:
 | **`CI_RUNNER_TAGS`**            | تگ‌های اختصاص‌یافته به Runner (به‌صورت رشته کاما-جداشده). برای فهمیدن اینکه جاب کجا اجرا شده مفید است. | `docker, linux, prod`   |
 | **`CI_RUNNER_EXECUTABLE_ARCH`** | معماری سیستم‌عامل رانر. برای اجرای باینری‌های خاص بر اساس معماری (مثل arm64 در برابر amd64) حیاتی است. | `linux/amd64`           |
 
----
+### 3.1.2. ✅️ YAML_Anchors and Aliases
 
-### 3.1.2. ✅️ Executor
+در GitLab CI/CD، فایل .gitlab-ci.yml بر اساس استاندارد YAML نوشته می‌شود. YAML دو قابلیت بسیار قدرتمند به نام Anchors و Aliases دارد که به همراه Hidden Jobs (جاب‌های مخفی)، امکان ساخت Job Template را فراهم می‌کنند. این قابلیت‌ها باعث کاهش تکرار کد (DRY Principle)، خوانایی بیشتر و نگهداری آسان‌تر پایپ‌لاین می‌شوند.
 
-### 3.1.3. ✅️ STAGE
+| مفهوم         | نماد    | کاربرد                                 |
+|---------------|---------|----------------------------------------|
+| **Anchor**    | `&name` | تعریف یک بلوک کد قابل استفاده مجدد     |
+| **Alias**     | `*name` | ارجاع و استفاده از بلوک تعریف‌شده      |
+| **Merge Key** | `<<:`   | ادغام محتوای یک Anchor در یک بلوک دیگر |
+
+```yaml
+# ╔════════╗
+# ║ Form1  ║
+# ╚════════╝
+# 7. تعریف یک Anchor با نام common_config
+common_config: &common_settings
+  image: python:3.8.0-slim
+  timeout: 30m
+  retry: 2
+
+# 8. استفاده از Alias
+job1:
+  <<: *common_settings
+  script:
+    - echo "Job 1"
+
+job2:
+  <<: *common_settings
+  script:
+    - echo "Job 2"
+
+# ╔════════╗
+# ║ Form2  ║ حالت دوم قطعه کد بالا
+# ╚════════╝
+job1:
+  image: python:3.8.0-slim
+  timeout: 30m
+  retry: 2
+  script:
+    - echo "Job 1"
+
+job2:
+  image: python:3.8.0-slim
+  timeout: 30m
+  retry: 2
+  script:
+    - echo "Job 2"
+```
+
+### 3.1.3. ✅️HiddenJobs
+
+### 3.1.4. ✅️ STAGE
 
 * مجموعه‌ای از تسک‌ها در قالب stage که هرکدام کار مستقل انجام می‌دهند
-  ش* هر stage شامل مجموعه از jobهاست
+* هر stage شامل مجموعه از jobهاست
 * پایپ لاین از یک stage شروع میشود و به یک stage ختم می‌شود و پشت سر هم این stage ها اجرا می‌شود و اگر خطا رخ دهد متوفق می‌شود و اگر صحیح اجرا شوند در نهایت به انتها خواهند رسید
 * اگر برای یک job نام stage تعریف نکنیم آن را بصورت پیش‌فرض در stage تست قرار میدهد
+* استیج های رایج و معول در صنعت: pre و build و Test و deploy و post
 
-  استیج های رایج و معول در صنعت
-
-1. pre
-2. build
-3. Test
-4. deploy
-5. post
-
- ```yaml
+```yaml
 stages: # ترتیب اجرای استیج‌ها را مشخص می‌کند
   - pre
   - build
@@ -538,7 +566,113 @@ deploy-job2:
     - echo "این پیام از  جاب 2 از استیج دیپلوی است می‌آید"
 ```
 
-### 3.1.2. ✅️ GitlabRubber
+
+### 3.1.5. ✅️Environment
+
+* create Environment from
+    * Gitlab UI in project
+    * gitlab-ci.yaml
+* اگر یک environment را re-Deploy کنیم تنها همان ایتیج مجددا اجرام میشود و همه استج ها و جاب ها اجرا نمیشود
+*
+
+### 3.1.6. ✅️ Deploy
+
+با کافیگ زیر اگر در برنچ غیر مستر که از نوع protected است کامیت کنیم خودکار استیج های test بعد build بعد deploy staging بعد automatedTesting انجام می‌شود. ولی وقتی در برنچ master عمل merge را انجام دهیم آگاه استج‌های test بعد build بعد deploy staging بعد automatedTesting و بعد deploProduct انجام می‌شود(البته در صورت صحیح بودن جاب‌ها)
+
+```yaml
+stages:
+  - test
+  - build
+  - deploy staging
+  - automated testing
+  - deploy production
+
+variables:
+  IMAGE_TAG: $CI_REGISTRY_IMAGE/employee-image:$CI_COMMIT_REF_SLUG
+  STAGING_APP: emp-portal-staging2
+  PRODUCTION_APP: emp-portal-production2
+  HEROKU_STAGING: "registry.heroku.com/$STAGING_APP/web"
+  HEROKU_PRODUCTION: "registry.heroku.com/$PRODUCTION_APP/web"
+
+lint_test:
+  image: python:3.8.0-slim
+  stage: test
+  before_script:
+    - pip3 install flake8-html
+  script:
+    - flake8 --format=html --htmldir=flake_reports/
+  artifacts:
+    when: always
+    paths:
+      - flake_reports/
+
+pytest:
+  image: python:3.8.0-slim
+  stage: test
+  before_script:
+    - pip3 install pytest-html
+    - pip3 install -r requirements.txt
+  script:
+    - pytest --html=pytest_reports/pytest-report.html --self-contained-html
+  artifacts:
+    when: always
+    paths:
+      - pytest_reports/
+
+build:
+  image: docker:latest
+  services:
+    - docker:dind
+  stage: build
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build -t $IMAGE_TAG .
+    - docker images
+    - docker push $IMAGE_TAG
+
+deploy_stage:
+  image: docker:latest
+  services:
+    - docker:dind
+  stage: deploy staging
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker pull $IMAGE_TAG
+    - docker tag $IMAGE_TAG $HEROKU_STAGING
+    - docker login -u _ -p $HEROKU_PRODUCTION_API_KEY registry.heroku.com
+    - docker push $HEROKU_STAGING
+    - docker run --rm -e HEROKU_API_KEY=$HEROKU_PRODUCTION_API_KEY wingrunr21/alpine-heroku-cli container:release web --app $STAGING_APP
+    - echo "App deployed to stagig server at https://$STAGING_APP.herokuapp.com/"
+
+test_stage:
+  image: alpine
+  stage: automated testing
+  before_script:
+    - apk --no-cache add curl
+  script:
+    - curl https://$STAGING_APP.herokuapp.com/
+
+deploy_production:
+  image: docker:latest
+  services:
+    - docker:dind
+  stage: deploy production
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker pull $IMAGE_TAG
+    - docker tag $IMAGE_TAG $HEROKU_PRODUCTION
+    - docker login -u _ -p $HEROKU_PRODUCTION_API_KEY registry.heroku.com
+    - docker push $HEROKU_PRODUCTION
+    - docker run --rm -e HEROKU_API_KEY=$HEROKU_PRODUCTION_API_KEY wingrunr21/alpine-heroku-cli container:release web --app $PRODUCTION_APP
+    - echo "App deployed to production server at https://$PRODUCTION_APP.herokuapp.com/"
+  only:
+    - master
+```
+
+### 3.1.7. ✅️ GitlabRunner
 
 * می‌توانیم یک رانر ایجاد شده شخصی را به گیت سازمانی شرکتی یا gitlab.com وصل نماییم
 * یک سرور گیت می‌تواند چندین رانر کاستوم شده داشته باشد
@@ -552,12 +686,12 @@ deploy-job2:
     2. Group Runners: قابل استفاده برای همه پروژه‌ها و زیرگروه‌های یک گروه
     3. Project Runners: مختص یک پروژه
 
-## 3.1. 🅱️PipeLine-Python-Test
+## 3.2. 🅱️PipeLine-Python-Test
 
 توسط قطعه زیر دو تست انجام میشود که پس از انجام آن ایمیج را در ریپوزیتوری ذخیره میکند
 
 ```yaml
-# .gitlab-ci.yaml
+# gitlab-ci.yaml
 
 stages:
   - test
@@ -887,9 +1021,9 @@ git push origin branch1
 ```
 
 ```shell
-# 4. fast-forward(--ff): وقتی تغییرات نداشته باشد یا کم باشد دراین صورت برای ادغام، کامیت جدید ایجاد نمیکند
-# 5. no-fast-forward(--no-ff): ایجاد کامیت جدید و قابل دسترس برای هر دو برنچ
-# 6. --abort حذف عملیات مرج در زمانی که یک کانفلیکتی رخ داده است
+# fast-forward(--ff): وقتی تغییرات نداشته باشد یا کم باشد دراین صورت برای ادغام، کامیت جدید ایجاد نمیکند
+# no-fast-forward(--no-ff): ایجاد کامیت جدید و قابل دسترس برای هر دو برنچ
+# --abort حذف عملیات مرج در زمانی که یک کانفلیکتی رخ داده است
 git merge --abort <branch-name>
 git merge --no-commit <branch-name>
 checkout main git merge --no-ff -m "Merge branch Develop into main" Develop # هرچند در وضعیت «فست‌فوروارد[عدم ساخت کامیت جدید بخاطر نبودن تفاوت بین دو برنچ]» هستیم، اما سیستم را ملزم به ایجاد کامیت می‌کنیم
@@ -924,9 +1058,9 @@ git fetch; git merge origin/master; # ✅️
 
 git pull <RemoteName> <localBranch> # Fetch and Merge branch localBranch from RemoteBranch
 git pull origin [master|develop|bug|...] 
-# 7. 1️⃣️:تمام تغییرات شاخه لوکال(مستر یا دِوِلُپ یا باگ یا هرچیزی دیگر) را از سرور گیت بگیر و در ریپوزیتوری ریموت(موجود در سیستم لوکال) بروزرسانی کن
-# 8. 2️⃣️:تغییرات آورده شده را در شاخه لوکال نیز اعمال کن یعنی مرج کن
-# 9. 3️⃣️:اگر تغییرات تعارض داشت پیام بده تا توسط کاربر این تعارض مرتفع گردد
+# 8. 1️⃣️:تمام تغییرات شاخه لوکال(مستر یا دِوِلُپ یا باگ یا هرچیزی دیگر) را از سرور گیت بگیر و در ریپوزیتوری ریموت(موجود در سیستم لوکال) بروزرسانی کن
+# 9. 2️⃣️:تغییرات آورده شده را در شاخه لوکال نیز اعمال کن یعنی مرج کن
+# 10. 3️⃣️:اگر تغییرات تعارض داشت پیام بده تا توسط کاربر این تعارض مرتفع گردد
 git pull MyGithub DevMohammadinasab # Fetch and Merge LocalBranch DevMohammadinasab from MyGithub(ServerName)
 git pull origin develop # Fetch and Merge branch develop from origin(سرور ریموت که نام آن را اوریجین گذاشته‌ایم)
 ```
@@ -958,21 +1092,21 @@ git push origin master # در سرور «اُریجین» برنچ «مستر» 
 ```
 
 ```shell
-# 10. شاخه ها
-# 11. main: A --- B --- C
-# 12. feature: D --- E
+# 11. شاخه ها
+# main: A --- B --- C
+# feature: D --- E
 
-# 13. Rebase
+# Rebase
 git checkout feature
 git rebase main
-# 14. A --- B --- C  (main)
-# 15. \
-# 16. D' --- E' (feature)
+# A --- B --- C  (main)
+# \
+# D' --- E' (feature)
 
-# 17. Merge
+# Merge
 git checkout main
 git merge feature
-# 18. A --- B --- C --- D' --- E' (main)
+# A --- B --- C --- D' --- E' (main)
 
 ```
 
@@ -984,8 +1118,8 @@ git merge feature
 
 ```shell
 $git checkout Feature; git rebase master # Rebase the Feature into master 
-# 19. کل شاخه «فیچر» روی شاخه مستر منتقل شود
-# 20. این کار از طریق بازنویسی سابقه پروژه با ایجاد کامیت‌های تازه برای هر کامیت در شاخه  مستر صورت می‌گیرد
+# 20. کل شاخه «فیچر» روی شاخه مستر منتقل شود
+# 21. این کار از طریق بازنویسی سابقه پروژه با ایجاد کامیت‌های تازه برای هر کامیت در شاخه  مستر صورت می‌گیرد
 ```
 
 - standard rebase:
@@ -1006,10 +1140,10 @@ $git checkout Feature; git rebase master # Rebase the Feature into master
 
 ```shell
 git checkout Feature; git rebase -i master # [OR] git rebase --interactive master # دستورهای فوق باعث باز شدن ویرایشگر می‌شود و همه کامیت‌هایی که باید منتقل شوند، برای اصلاحات فهرست می‌شوند
-# 21. out:replace pick with [fixup | squash | edit | pick | reword | exec | drop]
-# 22. pick 22d6d7c Commit message#1
-# 23. pick 44e8a9b Commit message#2
-# 24. pick 79f1d2h Commit message#3
+# out:replace pick with [fixup | squash | edit | pick | reword | exec | drop]
+# pick 22d6d7c Commit message#1
+# pick 44e8a9b Commit message#2
+# pick 79f1d2h Commit message#3
 
 ```
 
@@ -1041,7 +1175,7 @@ git remote origin myOrigin
 git remote show <RemoteName[origin|myOrigin]>
 git remote show origin # show info about remote o
 
-# 25. اگر پروژه تا اکنون درحال کار بصورت لوکال است وبخواهیم به سرور انتقال بدهیم به روش زیر افدام نمایید
+# 26. اگر پروژه تا اکنون درحال کار بصورت لوکال است وبخواهیم به سرور انتقال بدهیم به روش زیر افدام نمایید
 git remote add origin https://... #یک پروژه در سرور اضافه کن و نام آن را «اریجین» بگذار و آدرس آن هم فلان است و نکته این است که قبل از پوش به سرور اضافه نخواهد شد و باید حتما پوش کنیم
 git remote add coworkers_repo https://github.com/sokanacademy/coworkers_repo.git
 ```
@@ -1102,10 +1236,10 @@ git show [CommitHashName | TagName]
 git tag #نمایش تگ‌های فعلی پروژه
 git tag -a <TagName> -m "<Message>" #افزودن تگ به کامیت فعلی
 git tag -a v2.0 -m "Release for ..."
-# 26. [-m] پیغامی که برای یک تگ بعنوان توضیحات اضافی می‌نویسیم
-# 27. [-a] معرف «اَنوتِیت»است که نام یک تگ را مشخص می‌کند
+# [-m] پیغامی که برای یک تگ بعنوان توضیحات اضافی می‌نویسیم
+# [-a] معرف «اَنوتِیت»است که نام یک تگ را مشخص می‌کند
 git tag -a v1.8 <CommitHashName> # افزودن تک به یک کامیت موجود
-# 28. در اینجا یک صفحه باز می‌شود و توضیحات می‌خواهد
+# 29. در اینجا یک صفحه باز می‌شود و توضیحات می‌خواهد
 git tag -l "v*" # هر تگی که با وی شروع می‌شود را لیست کند
 git show <tagName>
 git push origin <TagName> # تگ در پوش عادی به سرور اضافه نمی‌شود و باید توسط نام تگ آن را به سرور اضافه نماییم
@@ -1276,19 +1410,19 @@ glances --browser #display all Glances servers available on network or defined i
 ```shell
 
 
-# 29. Ubuntu
+# 30. Ubuntu
 sudo apt-get install postfix libsasl2 ca-certificates libsasl2-modules
 
-# 30. Fedora
+# 31. Fedora
 yum install cyrus-sasl postfix ca-certificates
 
-# 31. این ها رو هم نصبشون اختیاری هستش
+# 32. این ها رو هم نصبشون اختیاری هستش
 dovecot system-switch-mail system-switch-mail-gnome
 
-# 32. حالا تنظیمات postfix رو برای افزودن تغییرات ادیت می کنیم
+# 33. حالا تنظیمات postfix رو برای افزودن تغییرات ادیت می کنیم
 sudo nano /etc/postfix/main.cf
 
-# 33. این خط ها رو بهش اضافه می کنیم
+# 34. این خط ها رو بهش اضافه می کنیم
 relayhost = [smtp.gmail.com]:587
 smtp_sasl_auth_enable = yes
 smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd
@@ -1296,22 +1430,22 @@ smtp_sasl_security_options = noanonymous
 smtp_tls_CAfile = /etc/postfix/cacert.pem
 smtp_use_tls = yes
 
-# 34. حالا نام کاربری و رمز عبور اکانتی که در جیمیل ساختیم رو ست می کنیم
+# 35. حالا نام کاربری و رمز عبور اکانتی که در جیمیل ساختیم رو ست می کنیم
 sudo nano /etc/postfix/sasl_passwd
 [smtp.gmail.com]:587 user.name@gmail.com:password
 
-# 35. ‌حالا sasl password رو فعال می کنیم
+# 36. ‌حالا sasl password رو فعال می کنیم
 sudo chmod 400 /etc/postfix/sasl_passwd
 sudo postmap /etc/postfix/sasl_passwd
 
-# 36. ‌نیاز به certifcate داریم پس می سازیمشون
+# 37. ‌نیاز به certifcate داریم پس می سازیمشون
 openssl req -new -x509 -keyout cakey.pem -out cacert.pem -days 3650
 openssl req -nodes -new -x509 -keyout sendmail.pem -out sendmail.pem -days 3650
 
-# 37. ‌می تونیم از فایل /usr/share/ssl/ca-bundle.crt هم استفاده کنیم به هر ترتیب باید این دستور رو بزنیم
+# 38. ‌می تونیم از فایل /usr/share/ssl/ca-bundle.crt هم استفاده کنیم به هر ترتیب باید این دستور رو بزنیم
 cat /etc/ssl/certs/[created_cert.pem] | sudo tee -a /etc/postfix/cacert.pem
 
-# 38. حال postfix رو ریلود می کنیم
+# 39. حال postfix رو ریلود می کنیم
 sudo /etc/init.d/postfix reload
 systemctl reload postfix
 ```
