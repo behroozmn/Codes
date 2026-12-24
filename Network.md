@@ -505,7 +505,7 @@ ssh -o StrictHostKeyChecking=no -l root ${peer}
 
 ```shell
 1-sudo apt-get install openssh-client
-2-ssh-keygen -t rsa # ایجاد کلید عمومی و خصوصی برای اتصال بین سرورهایهس
+2-ssh-keygen -t rsa -b 2048# ایجاد کلید عمومی و خصوصی برای اتصال بین سرورهایهس
   Enter file in which to save the key (/home/user/.ssh/id_rsa)
   Enter passphrase (empty for no passphrase) # can donot use passphrass
   Enter same passphrase again

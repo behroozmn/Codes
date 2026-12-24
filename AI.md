@@ -47,8 +47,50 @@
 
 * نکته‌ها
     * هر آنالیزی نیاز به تصویزسازی دارد که با تصویر سازی در بهترین حالت آنالیز شود
-    * 
+    *
+
+# 1. 🅰️ LLM(Large Language Model)
+
+## 2.1. 🅱️ پوسته
+
+* llama.cpp
+    * شماره بیلد llama.cpp (b13235) + هش کامیت گیت — امضای اختصاصی
+* LM Studio
+* vLLM
+
+## 2.1. 🅱️ model
+
+* Qwen4-35B-A3B
+    * مدل ۳۵ میلیاردی از خانواده Qwen4 — معماری MoE (专家 mixture) با ~۳ میلیارد پارامتر فعال در هر توکن! یعنی روی hardware نسبتاً معمولی هم سریع اجرا میشه
+* qwen2:7b
+* llama3.2:3b
+
+## 2.1. 🅱️ ویژگی‌ها
+
+* Modality:
+    * vision: true
+    * video:  true
+    * audio:  True
+
+```shell
+curl -fsSL https://ollama.com/install.sh | sh
+ollama list
+ollama show qwen2:7b
+ollama pull qwen2:7b
+ollama pull llama3.2:3b
+ollama run dd314f039b9d
 
 
+curl -s http://localhost:11434/api/generate -d '{
+  "model": "qwen2:7b",
+  "prompt": "معرفی خودت رو بگو",
+  "stream": false
+}' | jq -r '.response'
+
+```
+
+* localhost:11434/v1/
+* http://172.16.16.119:8081/props
+* /home/behrooz/models/Qwen4/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
 
 </div>
