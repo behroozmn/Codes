@@ -6,6 +6,7 @@
 * `-t 30`: سی ثانیه بردار.
 * `-c copy`: بدون رمزگذاری مجدد یعنی فقط کپی جریان صدا.
 * `-i input.ext` : فایل ورودی
+
 ```shell
 ffmpeg -ss <Second> -i input.mp3 output.mp3 # از ثانبه مشخص شده تا انتها را در خروجی قرار بده 
 ffmpeg -ss <Second> -i input.mp3 -t 30 -c copy output.mp3 # از ثانبه مشخص شده شروع کن و ۳۰ ثانبه بردار و بقیه رو حذف کن 
