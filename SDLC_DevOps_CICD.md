@@ -650,6 +650,22 @@ lint_test:
 #     - flake8 .
 ```
 
+#### 3.1.1.7. ❇️ only
+
+یک جاب چه زمانی اجرا بشود.
+
+```yaml
+...
+build:
+  stage: build
+  only:
+    - main # هر بار که کد جدیدی روی این برنچ پوش شود
+    - dev  # هر بار که کد جدیدی روی این برنچ پوش شود 
+    - merge_request # هنگام مرج رکوئست این جاب اجرا شود
+  script:
+    - docker compose run simple_app python manage.py test
+```
+
 ### 3.1.2. ✅️ STAGE
 
 * مجموعه‌ای از تسک‌ها در قالب stage که هرکدام کار مستقل انجام می‌دهند
