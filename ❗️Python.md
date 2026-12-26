@@ -456,9 +456,13 @@ pip freeze # لیستی از بسته‌های نصب شده با ورژن
 pip freeze
 pip freeze > requirements.txt
 
+pip install -i https://pypi.org/simple PACKAGE_NAME 
 pip install #دانلود و نصب بسته
 pip install PyYAML==6.0
 pip install --upgrade pip بروزرسانی مخرن PYPI
+pip install -i https://pypi.org/simple PACKAGE_NAME
+python -m pip install --upgrade pip -i https://pypi.org/simple
+
 python -m pip install Django==3.0.3 --user
 pip install --upgrade -r requirements.txt
 
