@@ -45,12 +45,14 @@ vmstat -d #اطلاعات پیرامون ورودی و خروجی دیسک
 lshw -class disk -class storage
 
 #with this you can get information
-iotop # چه برنامه ‌ای جقدر روی دیسک درحال نوشتن است
+iotop # چه برنامه ‌ای چقدر روی دیسک درحال نوشتن است
 iostat
 isof
 
 # Important 
 for disk in /dev/sd? /dev/nvme?n?; do [ -e "$disk" ] && sudo smartctl -j -a "$disk"; done | jq -s '.'|nl
+
+sudo hwinfo --disk | grep -i "device"
 ```
 
 # 2. 🅰️ RAID(RedundantArrayOfIndependentDisks)
@@ -223,14 +225,14 @@ zpool replace mypool /dev/sdb # جایگزینی خودکار (اگر دیسک �
 
 ```
 
-##### 4.1.4.2. ❇️ تعمیر و جایگزینی دیسک معیوب
+##### 4.1.4.1.1. ❇️ تعمیر و جایگزینی دیسک معیوب
 
 ```shell
 zpool offline mypool /dev/sdb # خارج کردن دیسک
 zpool replace mypool /dev/sdb /dev/sdf # جایگزینی با دیسک جدید
 ```
 
-##### 4.1.4.2. ❇️ Export - Import
+##### 4.1.4.1.2. ❇️ Export - Import
 
 ```shell
 zpool export mypool  غیرفعال‌سازی Pool برای انتقال به سیستم دیگر
@@ -337,7 +339,6 @@ zfs set reservation=5G mypool/dataset1 # تنظیم رزرو (Reservation) - ح�
 sudo zpool create mypool mirror /dev/sdb /dev/sdc
 ```
 
-
 ##### 4.1.4.5.3. ❇️ compression
 
 * compressratio: نسبت فشرده‌سازی (مثلاً ۱.۵ ایکس یعنی ۱.۵ برابر فشرده شده)
@@ -409,6 +410,189 @@ zfs get volsize -o property,value v1/v1
 zfs get name -t [volume | filesystem | snapshot | bookmark]
 zfs get all  -t [volume | filesystem | snapshot | bookmark]
 
+```
+
+### 4.1.5. ✅️ LVM
+
+LVM یک لایه انتزاعی بین سیستم‌عامل و دیسک‌های فیزیکی است که به شما اجازه می‌دهد فضای ذخیره‌سازی را به‌صورت پویا و انعطاف‌پذیر مدیریت کنید. برخلاف پارتیشن‌بندی سنتی، در LVM می‌توانید حجم‌ها را بدون نیاز به ری‌استارت یا فرمت مجدد، تغییر اندازه دهید.
+
+* تغییر اندازه آنلاین: بدون umount کردن، حجم را بزرگ/کوچک کنید
+* Snapshot: گرفتن بک‌آپ لحظه‌ای از LV
+* Striping: پخش داده روی چند دیسک برای افزایش سرعت (مانند RAID 0)
+* Mirroring: تکرار داده روی چند دیسک (مانند RAID 1)
+* ترکیب دیسک‌های مختلف: چند دیسک با اندازه‌های متفاوت را در یک VG ادغام کنید
+* PE و LE: واحدهای تخصیص در LVM (پیش‌فرض ۴ مگابایت)
+```text
+┌─────────────────────────────────────────┐
+│   Logical Volume (LV)                   │  ← لایه منطقی (معادل پارتیشن)
+│   /dev/vg_data/lv_home                  │
+├─────────────────────────────────────────┤
+│   Volume Group (VG)                     │  ← استخر ذخیره‌سازی
+│   vg_data (مجموع PE ها)                 │
+├─────────────────────────────────────────┤
+│   Physical Volume (PV)                  │  ← لایه فیزیکی (دیسک‌ها)
+│   /dev/sdb  /dev/sdc  /dev/sdd          │
+└─────────────────────────────────────────┘
+```
+
+```text
+Physical Disks → PV → VG (Pool) → LV → Filesystem → Mount Point
+```
+
+```shell
+sudo apt install lvm2 -y # نصب بسته‌های LVM (در دبیان/اوبونتو)
+sudo dnf install lvm2 -y # نصب بسته‌های LVM (در RHEL/CentOS/Fedora)
+sudo systemctl status lvm2-lvmetad # بررسی وضعیت سرویس
+```
+
+##### 4.1.5.1. ❇️ PV or Physical Volume
+
+* دیسک فیزیکی یا پارتیشنی که برای LVM آماده شده
+* پایه ای ترین نهاد در LVM
+* همانند دیسک در zfs
+* از pvmove برای مهاجرت داده‌ها بدون توقف سرویس استفاده کنید
+* وقتی دستور pvcreate را اجرا می‌کنید، LVM چند کیلوبایت متادیتا (Metadata) را در ابتدای دیسک (معمولاً در سکتورهای ابتدایی) می‌نویسد
+    * این متادیتا شامل یک UUID منحصر‌به‌فرد و اطلاعاتی درباره VGای است که به آن تعلق دارد.
+    * اگر دیسک را به سیستم دیگری منتقل کنید، LVM همچنان می‌تواند آن را شناسایی کند (pvscan)
+
+```shell
+sudo pvs                        # لیست PVهای موجود
+sudo pvs --units h
+sudo pvcreate /dev/sdb          # تبدیل دیسک کامل به PV
+sudo pvdisplay /dev/sdb         # جزئیات کامل
+sudo pvscan                     # اسکن تمام PVها
+sudo pvdisplay /dev/sdb1        # اطلاعات کامل یک PV
+sudo pvremove /dev/sdb1         # حذف PV (قبل از حذف باید از VG خارج شود)
+sudo pvmove /dev/sdb1 /dev/sdc1 # انتقال داده‌های یک PV به PV دیگر (قبل از حذف)
+sudo pvresize /dev/sdb1         # تغییر اندازه PV (اگر پارتیشن بزرگ شده باشد)
+```
+
+استفاده از پارتیشب به جای کل دیسک
+
+```shell
+sudo fdisk /dev/sdb
+# در محیط fdisk:
+#   n  → جدید
+#   p  → primary
+#   1  → شماره پارتیشن
+#   Enter → شروع پیش‌فرض
+#   Enter → پایان پیش‌فرض
+#   t  → تغییر نوع
+#   8e → نوع Linux LVM
+#   w  → ذخیره و خروج
+
+sudo pvcreate /dev/sdb1    # تبدیل پارتیشن به PV
+sudo pvs                   # بررسی
+```
+
+##### 4.1.5.2. ❇️ VG or Volume Group
+
+* مجموعه‌ای از PVها که یک استخر ذخیره‌سازی واحد می‌سازند
+* یک استخر ذخیره‌سازی از یک یا چند PV است.
+* PE(Physical Extent): کوچک‌ترین واحد تخصیص در VG (معمولاً 4MB)
+    * PE size را با دقت انتخاب کنید؛ تغییر آن بعد از ایجاد VG ممکن نیست
+    * که بصورت پیش‌فرض 4m است
+    * `sudo vgcreate -s 4M vg_data /dev/sdb`
+
+```shell
+sudo vgs                                  # وضعیت VGهای موجود
+sudo vgdisplay vg_data                    # جزئیات کامل
+sudo vgscan                               # اسکن تمام VGها
+sudo vgcreate vg_data /dev/sdb1           # ایجاد VG با نام vg_data از PV /dev/sdb1
+sudo vgcreate vg_data /dev/sdb1 /dev/sdc1 # ایجاد VG با چند PV
+sudo vgcreate -s 16M vg_data /dev/sdb1    # ایجاد VG با اندازه PE سفارشی (پیش‌فرض 4MB)
+sudo vgextend vg_data /dev/sdc1           # گسترش VG با افزودن PV جدید
+sudo vgrename vg_data vg_storage          # تغییر نام VG
+sudo vgreduce vg_data /dev/sdc1           # کاهش اندازه VG (خارج کردن PV)
+sudo vgreduce --removemissing vg_data     # کاهش VG با انتقال خودکار داده‌ها
+sudo vgremove vg_data                     # حذف VG (همه LVها باید حذف شوند)
+sudo vgchange -a y vg_data                # فعال
+sudo vgchange -a n vg_data                # غیرفعال
+```
+
+##### 4.1.5.3. ❇️ LV or Logical Volume
+
+* حجم منطقی که از VG بریده می‌شود و مانند پارتیشن عمل می‌کند
+* LV مانند یک پارتیشن مجازی است که از VG بریده می‌شود
+* همیشه از -r در `lvextend` استفاده کنید تا فایل‌سیستم همزمان بزرگ شود
+* LE(Logical Extent): معادل منطقی PE که به LV اختصاص می‌یابد
+
+```shell
+sudo lvs                                     # لیست و وضعیت LVهای موجود
+sudo lvs -a -o +devices                      # نمایش جزئیات دستگاه‌ها
+sudo lvs -a -o lv_name,lv_size,data_percent,metadata_percent vg_data
+
+sudo lvdisplay /dev/vg_data/lv_backup        # جزئیات کامل
+sudo lvmdiskscan                             # بررسی سلامت
+sudo lvcreate -L 50G -n lv_backup vg_data    # ایجاد LV با نام lv_backup به اندازه 50GB
+sudo lvcreate -L 100M -n lv_small vg_data    # ایجاد LV با واحد M 
+sudo lvcreate -L 1T   -n lv_large vg_data    # ایجاد LV با واحد T
+sudo lvcreate -l 50%FREE -n lv_half vg_data  # استفاده از 50% فضای آزاد VG
+sudo lvcreate -l 100%FREE -n lv_all vg_data  # استفاده از تمام فضای آزاد VG
+sudo lvcreate -l 100%PVS -n lv_pvs vg_data   # استفاده از 100% فضای آزاد باقی‌مانده
+sudo lvremove vg_data/lv_backup              # حذف LV
+sudo lvchange -a y vg_data/lv_backup         # فعال کردن LV
+sudo lvchange -a n vg_data/lv_backup         # غیرفعال کردن LV
+sudo lvrename vg_data lv_backup lv_data      # تغییر نام LV
+
+sudo lvcreate -i 2 -I 64K -L 100G -n lv_striped vg_data   # Striped LV (پخش روی چند PV برای سرعت)
+sudo lvcreate -m1 -L 100G -n lv_mirror vg_data           # Mirrored LV (تکرار برای امنیت)
+sudo lvcreate -L 5G -s -n lv_snap /dev/vg_data/lv_backup # Snapshot (برای بک‌آپ)
+```
+
+##### 4.1.5.4. Ⓜ️ بزرگ کردن LV (Extend)
+
+* با ext4 می‌توان بدون unmount بزرگ کرد، اما برای کوچک کردن باید unmount کرد
+* فایل‌سیستم xfs فقط بزرگ می‌شود
+
+
+```shell
+sudo lvextend -L 100G         /dev/vg_data/lv_backup # بزرگ کردن LV به اندازه 100GB
+sudo lvextend -L +10G         /dev/vg_data/lv_backup # بزرگ کردن LV به اندازه 10GB بیشتر
+sudo lvextend -l +100%FREE    /dev/vg_data/lv_backup # استفاده از تمام فضای آزاد VG
+sudo lvextend -L +10G -r      /dev/vg_data/lv_backup # بزرگ کردن LV + فایل‌سیستم همزمان (توصیه می‌شود)
+sudo lvextend -l +100%FREE -r /dev/vg_data/lv_backup # بزرگ کردن LV + فایل‌سیستم همزمان (توصیه می‌شود)
+
+sudo resize2fs /dev/vg_data/lv_backup    # بزرگ کردن دستی فایل‌سیستم (بدون -r) برای ext4
+sudo xfs_growfs /mnt/backup              # بزرگ کردن دستی فایل‌سیستم (بدون -r) برای xfs
+
+
+# Thin Provisioning (تخصیص فضای مجازی)
+sudo lvcreate -L 100G --thinpool thin_pool vg_data        # مخزن واقعی ۱۰۰ گیگی را می‌سازد
+sudo lvcreate -V 500G --thin -n lv_thin vg_data/thin_pool # حجم مجازی ۵۰۰ گیگی درحالت تین پرویژن روی آن تعریف می‌کند بنابراین باید مصرف مخزن را پایش کنید تا پر نشود.
+```
+
+##### 4.1.5.5. Ⓜ️ کوچک کردن LV (Reduce)
+
+* ترتیب عملیات در Reduce: همیشه اول resize2fs بعد lvreduce
+* فایل سیستم ext4 برای کوچک کردن باید ابتدا unmount شود
+
+```shell
+sudo umount /mnt/backup                        # 1. ابتدا umount کنید
+sudo e2fsck -f /dev/vg_data/lv_backup          # 2. بررسی فایل‌سیستم
+sudo resize2fs /dev/vg_data/lv_backup 50G      # 3. کوچک کردن فایل‌سیستم
+sudo lvreduce -L 50G /dev/vg_data/lv_backup    # 4. کوچک کردن LV
+sudo mount /dev/vg_data/lv_backup /mnt/backup  # 5. mount مجدد
+
+```
+
+##### 4.1.5.6. ❇️ Snapshot
+
+* Snapshot فضای محدود دارد؛ اگر پر شود، غیرفعال می‌شود
+
+```shell
+sudo lvcreate -L 5G -s -n snap_backup /dev/vg_data/lv_backup # ایجاد snapshot با 5GB فضا
+sudo lvremove /dev/vg_data/snap_backup                       # حذف snapshot
+sudo lvs  # بررسی snapshot
+
+# mount کردن snapshot (اختیاری)
+sudo mkdir -p /mnt/snap
+sudo mount -o ro /dev/vg_data/snap_backup /mnt/snap
+
+# بازگرداندن snapshot به LV اصلی
+sudo umount /mnt/backup
+sudo lvconvert --merge /dev/vg_data/snap_backup
+sudo mount /dev/vg_data/lv_backup /mnt/backup
 ```
 
 ## 4.2. 🅱️ObjectStorage

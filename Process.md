@@ -53,6 +53,10 @@ gnome-system-monitor
 
 ## ✅️ iostat
 
+```shell
+sudo iostat -x 1
+```
+
 ## ✅️ kill
 
 ```shell
