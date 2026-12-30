@@ -745,7 +745,55 @@ cat /etc/export
     * `/data  192.168.1.0/24(rw,all_squash,anonuid=1000,anongid=1000)`: همه کاربران کلاینت با UID=1000 و GID=1000 کار می‌کنند
 * SubtreeCheck Options:
     * `no_subtree_check`(Default): بدون بررسی subtree
+        * وفتی کلاینت یک فایل را باز می‌کند آنگاه فقط inode را بررسی می‌کند (بدون چک مسیرکامل)
+        * سناریو:
+          ```shell
+          # Server:
+          /data  192.168.1.0/24(rw,no_subtree_check)
+          
+          # structure
+          /data/
+          # ├── file1.txt
+          # └── subdir/
+          #     └── file2.txt
+          
+          # Client:
+          cat /mnt/nfs/subdir/file2.txt
+
+          # Server NFS:
+          # Step1: get inode from file2.txt
+          # step2: check:  inode is  in export filesystem
+          # step3: Grant or drop access  
+          ```
     * `subtree_check`: بررسی مسیر فایل
+        * وقتی کلاینت یک فایل را باز می‌کند، سرور NFS باید بررسی کند که آیا این فایل واقعاً در دایرکتوری export شده قرار دارد یا نه پس مسیر کامل فایل را بررسی می‌کند
+        * امنیت بالاتر:اطمینان از اینکه فایل واقعاً در export است
+        * جلوگیری از دسترسی غیرمجاز زیرا مثلا اگر فایل move شود، دسترسی قطع می‌شود
+        * هر بار که کلاینت به یک فایل دسترسی پیدا می‌کند، سرور
+            1. مسیر کامل فایل را می‌گیرد
+            2. بررسی می‌کند که آیا این مسیر واقعاً زیر /data (دایرکتوری export شده) است
+            3. اگر بله، اجازه دسترسی می‌دهد
+            4. اگر خیر، دسترسی را رد می‌کند
+        * سناریو:
+          ```shell
+          # Server:
+          /data  192.168.1.0/24(rw,subtree_check)
+          
+          # structure
+          /data/
+          # ├── file1.txt
+          # └── subdir/
+          #     └── file2.txt
+          
+          # Client:
+          cat /mnt/nfs/subdir/file2.txt
+          
+          # Server NFS:
+          # Step1: check FullFileName /data/subdir/file2.txt
+          # step2: check: /data/subdir/file2.txt is from /data 
+          # step3: Grant or drop access 
+          ```
+        
 * Port Security
     * `secure`(Default): فقط پورت‌های بیشتر از 1024
     * `insecure`: اجازه همه پورت‌ها
