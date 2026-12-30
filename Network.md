@@ -230,12 +230,55 @@ export http_proxy="socks4://localhost:9050" #اگر بخواهیم در یک ش�
 torsocks curl https://showip.net # Test Ip Adderess
 ```
 
-
 ## 8.3. 🅱️V2Ray
 
 * پروتکل VPN است
 * Header این پروتکل از نوع WebSocket است
 
+## 8.4. 🅱️ forward Traffic
+
+Server🅰️: دارای اینترنت وی‌پی‌ان
+
+```text
+enp6s0: 172.16.16.226/24 brd 172.16.16.255
+ppp0: 172.20.20.197 peer 172.20.20.1/32
+```
+
+```shell
+sudo sysctl -w net.ipv4.ip_forward=1
+nft --version
+
+# ساخت جدول و قوانین (همه در یک دستور)
+sudo nft add table ip nat
+sudo nft add chain ip nat postrouting { type nat hook postrouting priority 100 \; }
+sudo nft add rule ip nat postrouting oifname "ppp0" masquerade
+
+# فعال‌سازی forwarding
+sudo nft add table ip filter
+sudo nft add chain ip filter forward { type filter hook forward priority 0 \; }
+sudo nft add rule ip filter forward iifname "enp6s0" oifname "ppp0" accept
+sudo nft add rule ip filter forward iifname "ppp0" oifname "enp6s0" ct state established,related accept
+
+# بررسی قوانین
+sudo nft list ruleset
+
+# اگر نخواستید آنگاه برای پاک کردن قوانین (برای بازگشت به حالت قبل)
+sudo nft delete table ip nat
+sudo nft delete table ip filter
+```
+
+server🅱️: بدون اینترنت
+
+```text
+eno1: 172.16.16.29/24 brd 172.16.16.255
+```
+
+```shell
+sudo ip route del default 2>/dev/null || true
+sudo ip route add default via 172.16.16.226 dev eno1
+echo "nameserver 8.8.8.8" > /etc/resolv.conf
+echo "nameserver 8.8.4.4" >> /etc/resolv.conf
+```
 
 # 9. 🅰️DHCP
 
@@ -609,10 +652,6 @@ echo "proxy=socks5h://localhost:xxxx" >> /etc/yum.conf
 * Gatewayports yes
 
 ![sshR.jpg](_srcFiles/Images/sshR.jpg "sshR.jpg")
-
-
-
-
 
 ![ssh-portfwl1.jpg](_srcFiles/Images/ssh-portfwl1.jpg "ssh-portfwl1.jpg")
 ![ssh-portfwlr1.jpg](_srcFiles/Images/ssh-portfwlr1.jpg "ssh-portfwlr1.jpg")
@@ -1050,7 +1089,6 @@ user@GeneralServer:~$ ntpq -p
 ![ftpactivemode.png](_srcFiles/Images/ftpactivemode.png "حالت اکتیو")
 ![ftppassivemode.png](_srcFiles/Images/ftppassivemode.png "حالت پسیو")
 
-
 # 16. 🅰️ Email
 
 ## 16.1. 🅱️ Concepts
@@ -1325,9 +1363,6 @@ rich@myhost:~$
 
 [Link](https://www.arclab.com/en/kb/email/list-of-smtp-and-pop3-servers-mailserver-list.html)
 
-
-
-
 # 17. 🅰️ Monitoring
 
 ## 17.1. 🅱️ Glance
@@ -1358,9 +1393,6 @@ glances --browser #display all Glances servers available on network or defined i
 ![CheatSheet_Git.jpg](_srcFiles/Images/CheatSheet_Git.jpg "CheatSheet_Git.jpg")
 
 </div>
-
-
-
 
 # 18. 🅰️ Commands
 
@@ -1640,11 +1672,11 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap -sV -n [target] سرویس‌های درحال اجرا
 * nmap -F [target] #Perform a Fast Scan
 * nmap -p [port(s)] [target] #Scan Specific Ports
-      * nmap -p 21-25,80,139,8080 192.168.1.1
+  * nmap -p 21-25,80,139,8080 192.168.1.1
 * nmap -p [portName(s)] [target] #Scan Ports by Name
-      * nmap -p ftp,http* 192.168.0.1
+  * nmap -p ftp,http* 192.168.0.1
 * nmap -sU -sT -p U: [ports],T:[ports] [target] #Scan Ports by Protocol
-      * nmap -sU -sT -p U:53,111,137,T:21- 25,80,139,8080 192.168.0.1
+  * nmap -sU -sT -p U:53,111,137,T:21- 25,80,139,8080 192.168.0.1
 * nmap -p ‘*’ [target] #Scan All Ports
 * nmap –top-ports [number] [target] #Scan Top Ports
 * nmap -r [target] #Perform a Sequential Port Scan
@@ -1827,13 +1859,10 @@ PacketTracer: نرم‌افزار سیسکو برای شبیه سازی محیط
 * برپایه Debian است و بسته‌ها با پسوند deb می‌باشد
 * این محصول OpenSource است
 
-
-
 ## 19.3. 🅱️Microtik
 
 * رم زیاد نمی‌خواهد
 * نسبت به openWrt ریسورس کمتری اشغال میکند
-
 
 </div>
 
