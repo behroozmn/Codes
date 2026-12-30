@@ -680,115 +680,110 @@ snmpd -V
 
 # 13. 🅰️NFS(NetworkFileSystem)
 
-* این نوع فایل سیستم مخصوص لینوکس هست
-* ورژن۴: پسورد را ساپورت می‌کند
+فایل‌سیستم مخصوص لینوکس که در ورژن۴ قابلیت استفاده از پسورد را نیز درخود لحاظ نموده است
 
+## 13.1. 🅱️ /etc/exports(Server)
 
-1. دایرکتوری‌های به اشتراک گذاری در این فایل نوشته می‌شود که فرمت آن به شکل زیر است
-   ```shell
-   cat /etc/export
-   export_directory client-designation (directives)
-   ```
-    * export_directory: مسیر به‌اشتراک‌گذاری
-    * client-designation: کاربران
-    * directives: تنظیمات مثلا write یا read
-2. همه daemonهای سرویس NFS یک نام alias دیگر دارند که قبل از نام هر قسمت rpc شروع می‌شود مثلا rpc.mountd که کارهای مونت را انجام می‌دهد
-3. اگر بخواهیم در etc/hosts.allow یک سرور را همواره valid کنیم
-   ```shell
-   vi /etc/hosts.allow
-   rpcbind: 192.168.56.101,192.168.56.106
-   ```
-4. برای استفاده از /etc/hosts.allow و etc/hosts.deny ابتدا باید ببینیم که سرویس rpcbindاز ماژول libwrap استفاده می‌کند یا خیر
-   ```shell
-   ldd /sbin/rpcbind | grep libwrap
-   libwrap.so.0 => /lib64/libwrap.so.
-   ```
+* نکات مهم
+    *
+    * در ۹۹٪ سناریوهای عملیاتی باید از `no_subtree_check` استفاده کنید. این گزینه نه‌تنها در نسخه‌های مدرن nfs-utils (از سال ۲۰۰۸ به بعد) به‌عنوان پیش‌فرض تنظیم شده، بلکه از نظر عملکرد، پایداری و سازگاری با سیستم‌های فایل مدرن، گزینه‌ی استاندارد و توصیه‌شده است.
+    * آیا اصلاً زمانی به subtree_check نیاز داریم؟تقریباً خیر. تنها حالت نظری که ممکن است کسی آن را در نظر بگیرد: وقتی دو پوشه‌ی تودرتو را همزمان export می‌کنید (مثلاً /data و /data/secure) و می‌خواهید سرور به‌طور سخت‌گیرانه‌ای چک کند درخواست‌ها دقیقاً از کدام subtree می‌آیند.
 
-* سمت سرور
-    1. `systemctl start nfs rpcbind`
-    2. `mkdir /srv/nfs_share_temp`
-    3. `echo "Hello World" >> /srv/nfs_share_temp/file.dat`
-    4. `exportfs 192.168.56.101:/srv/nfs_share_temp` #ایجاد یک اشتراک جدید
-    5. `showmount -e` نمایش لیست export شده
-       ```shell
-       Export list for localhost.localdomain:
-       /srv/nfs_share_temp 192.168.56.101
-       ```
-    6. -نمایش لیست export شده و منابع اشتراکی برای یک آی‌پی خاص
-       ```shell
-       showmount -e 127.0.0.1
-       Export list for 127.0.0.1:
-       /srv/nfs_share_temp 192.168.56.101
-       ```
-    7. نمایش لیست export شده با توضیحات اضافی
-       ```shell
-       exportfs -v
-       /srv/nfs_share_temp 192.168.56.101(ro,wdelay,root_squash,no_subtree_check,sec=sys,ro,secure,root_squash,no_all_squash)
-       ```
-    8. `cat /var/lib/nfs/etab`
-    9. کلاینت‌هایی که به صورت ریموت به سرور وصل شده‌اند
-        * `cat /var/lib/nfs/rmtab`
-    10. از اشتراک خارج کردن یک منبع به اشتراک گذاشته شده در سرور
-        * `exportfs -u 192.168.56.101:/srv/nfs_share_temp`
-* سمت کلاینت
-    1. `mkdir /home/christine/NFSTemp`
-    2. `showmount -e <ClientIP>`
-        * چه دایرکتوری‌هایی برای آی‌پی کلاینت دسترس است(exportList برای یک آی‌پی خاص)
-    3. `sudo mount.nfs -o vers=3 192.168.56.102:/srv/nfs_share_temp NFSTemp`
-        * اجبار برای استفاده از ورژن۳
-    4. `sudo umount.nfs NFSTemp`
-        * با زدن این دستور درکلاینت منبع به اشتراک گذاشته شده سرور از مونت(در سیستم کلاینت) خارج می‌شود
+```text
+cat /etc/export
+┌────────────────┐ ┌────────┐ ┌─────────┐
+│export_directory│ │ client │ │(options)│
+└────────┬───────┘ └────┬───┘ └────┬────┘
+         │              │          │       
+         │              │          └─────►  such as  : (rw,sync,root_squash,secure) or (rw,sync,no_root_squash)   
+         │              └────────────────►  client Ip: 192.168.56.101  or 192.168.1.0/24                    
+         └───────────────────────────────►  Directory: /shared1    
 
-## 13.1. 🅱️Debian8
-
-```shell
-1- sudo apt-get install nfs-kernel-server nfs-common (server & client)
-2- sudo vim /etc/exports (server)
-# 14. add :
-/mnt/share <ip client>(rw,sync,no_subtree_check,no_root_squash)
-
-3- sudo exportfs -ra (server)
-4- sudo /etc/init.d/nfs-kernel-server restart (server)
-5- sudo ufw allow from <ip client> to any port nfs (server)
-6- sudo ufw allow from <ip server> to any port nfs (client)
-7- sudo showmount -e <ip server> (client)
-8- sudo mkdir /mnt/share (client)
-9- sudo chown user:user /mnt/share (client)
-10- sudo vim /etc/fstab (client)
-
-# 15. add:
-<ip server>:/mnt/share   /mnt/share      nfs     defaults        0       0
-
-11- sudo /etc/init.d/nfs-common restart (client)
-12- sudo /etc/init.d/nfs-kernel-server restart (client)
-13- sudo mount -a
-14- df -h
+/home/share  192.168.1.0/24(rw,sync,no_root_squash)
 ```
 
-* برخی از تنظیمات بخش دوم دایرکتوری‌های فایل export موجود در etc تحت عناوین زیر می‌توانند باشند
-    * [Single Host]: یک آی‌پی یا FQDN یا Hostname
-    * [Netgroups]: نام یک گروه مثل group_name@
-    * [Multiple systems]: مدل های wildcard نظیر * یا ? مثلا هر کسی از itsee.ir بیاید بتواند itsee.ir*
-    * [IP networks]
-* دستوراتی که در سرویس NFS به کار می‌آیند
-    * [exportfs]: مدیریت و نمایش اطلاعات منابع اشتراک گذاشته شده و میتواند توسط دستور یک منبع جدید به فایل export اضافه نماید تا منبع اشتراک جدید ایجاد شود.[سوییچa: تمام کانفیگ‌های اشتراکی را به فایل etc/export قرار می‌دهد] و [سوییچi: نادیده گرفتن فایل و تنظیمات موجود در etc/export و استفاده از آپشن‌های commandLine برای منابع به اشتراک گذاشته شده] و [سوییچ: ] و [سوییچr: یعنی reExport کردن و مجدد ساختن کانفیگ‌ها فایل etc/export برحسب فایلetc/lib/nfs/xtab در زمانی که فایل export را خراب کاری کرده باشیم ]
-    * [mount.nfs]: زمان mount کردن می‌توانیم از این دستور بجای دستور mount خالی استفاده نماییم
-    * [umount.nfs]: زمان umount کردن می‌توانیم از این دستور بجای دستور umount خالی استفاده نماییم
-    * [mountstats]: از فایل /proc/self/mountstats به ارائه آمار کلی می‌پردازد
-    * [nfsiostat]: از فایل /proc/self/mountstats به ارائه آمار IO می‌پردازد
-    * [nfsstat]: توسط فایل‌های /proc/net/ و rpc/nfsd و /proc/net/rpc/nfs و /proc/mounts گزارشی از عملکرد سرور و کلاینت ‌های NFS ارائه می‌دهد
-    * [rpcinfo]: اطلاعات RemoteProcedureCall سرویس
-    * [showmount]: نمایش موارد مونت شده از nfs که می تواند بصورت ریموت استفاده شود
-* برحی از تنظیمات بخش سوم دایرکتوری‌های فایل export موجود در etc تحت عناوین زیر می‌توانند باشند
-    * [ro]: فقط خواندنی
-    * [rw]: هم خواندن و هم نوشتن
-    * [async]: بررسی نشود که آیا دیتای کش در دیسک نوشته شده است یا خیر
-    * [sync]: درهربار نوشتن اول بافر در دیسک نوشته شود و پس از نوشته شدن به سراغ نوشته شدن بعدی برویم
-    * [all_squash]: همه کلاینت‌ها با هر یوزری که به سرور nfs وصل شود، با دسترسی سطح anonymous یا nfsnobody وصل شوند .
-    * [no_root_squash]: اگر یک کلاینت با username روت به سرور nfs وصل شود دسترسی به nfs Export با سطح دسترسی superUser داشته باشد
-    * [root_squash]: یوزر روت هرکلاینتی اگر به سرور nfs وصل شود، با دسترسی سطح anonymous یا nfsnobody وصل شوند .
-    * [anongid]: اختصاص یک GID به همه گروه‌های کلاینت‌های anonymous و زمانی استفاده می‌شود که بخواهیم همه کلاینت‌ها تحت عنوان یک گروه شناسایی شود
-    * [anonuid]: اختصاص یک UID به همه کاربران anonymous و زمانی استفاده می‌شود که بخواهیم همه کلاینت‌ها تحت عنوان یک گروه شناسایی شود
+* Access Control: تخصیص مجوز خواندن یا نوشتن روی اشتراک‌ها به کلاینت‌ها
+    * `rw`: دسترسی خواندن و نوشتن
+    * `ro`(Defult): دسترسی فقط خواندنی
+* Sync Options:
+    * `sync`(Default): نوشتن فوری روی دیسک
+        * سرور پیش از نوشتن فیزیکی داده جدید روی دیسک پاسخ موفقیت به کلاینت می‌دهد
+        * همیشه `sync` را حفظ کنید مگر اینکه عملکرد (performance) اولویت مطلق باشد و ریسک از دست‌دادن داده در صورت کرش سرور را بپذیرید.
+        * اولویت با نوشتن بافر در دیسک است و سپس اقدام به نوشتن فایل بعدی
+    * `async`: نوشتن با تأخیر (در حافظه)
+        * بررسی نشود که آیا دیتای کش در دیسک نوشته شده است یا خیر
+* Security-Squash Options: کنترل دقیق دسترسی‌های و جلوگیری از دسترسی غیرمجاز روت
+    * `root_squash`(Default): تبدیل کاربر روت به nobody
+        * کاربر root (UID=0) در کلاینت به کاربر nobody (UID=65534) در سرور تبدیل می‌شود.
+        * مثال
+            * server:                  `ls -la /data`                                                ---> `drwxr-xr-x 2 root root 4096 Dec 22 10:00 /data`
+            * client with root_squash: `sudo touch /mnt/nfs/testfile` --> `ls -la /mnt/nfs/testfile` ---> `-rw-r--r-- 1 nobody nogroup 0 Dec 22 10:05 /mnt/nfs/testfile`
+        * اگر کلاینت هک شود، هکر نمی‌تواند به عنوان root در سرور کار کند
+        * کاربر root کلاینت نمی‌تواند فایل‌های سیستمی سرور را تغییر دهد
+        * همیشه root_squash را استفاده کنید مگر اینکه دلیل خاصی داشته باشید
+    * `no_root_squash`: حفظ دسترسی root
+        * کاربر root در کلاینت به عنوان root در سرور کار می‌کند (بدون تبدیل)
+        * هرگز از `no_root_squash` استفاده نکنید مگر در محیط‌های کاملاً ایزوله و قابل اعتماد
+        * مثال
+            * server:                     `ls -la /data`                                                ---> `drwxr-xr-x 2 root root 4096 Dec 22 10:00 /data`
+            * client with no_root_squash: `sudo touch /mnt/nfs/testfile` --> `ls -la /mnt/nfs/testfile` ---> `-rw-r--r-- 1 root root 0 Dec 22 10:05 /mnt/nfs/testfile`
+        * مورد استفاده در سرورهای بکاپ (مثل rsync backup)
+    * `all_squash`: تبدیل همه کاربران به nobody
+        * تمام کاربران کلاینت (root, user1, user2, ...) به nobody در سرور تبدیل می‌شوند.
+        * مثال:
+            * server: `ls -la /data` ---> `drwxr-xr-x 2 root root 4096 Dec 22 10:00 /data`
+            * Client(کاربرعادی): `touch /mnt/nfs/file1`      ---> `ls -la /mnt/nfs/file1` ----> `-rw-r--r-- 1 nobody nogroup 0 Dec 22 10:05 /mnt/nfs/file1`
+            * Client(کاربر روت): `sudo touch /mnt/nfs/file2` ---> `ls -la /mnt/nfs/file2` ----> `-rw-r--r-- 1 nobody nogroup 0 Dec 22 10:06 /mnt/nfs/file2`
+        * برای دسترسی عمومی نظیر FTP اشتراک گذاری مورد استفاده قرار میگیرد
+* User ID Mapping
+    * `anonuid=UID`: UID برای کاربران anonymous
+        * Default: 65534 (nobody)
+        * اختصاص یک UID به همه کاربران anonymous و زمانی استفاده می‌شود که بخواهیم همه کلاینت‌ها تحت عنوان یک گروه شناسایی شود
+    * `anongid=GID`: GID برای کاربران anonymous
+        * Default: 65534 (nogroup)
+        * اختصاص یک GID به همه گروه‌های کلاینت‌های anonymous و زمانی استفاده می‌شود که بخواهیم همه کلاینت‌ها تحت عنوان یک گروه شناسایی شود
+    * `/data  192.168.1.0/24(rw,all_squash,anonuid=1000,anongid=1000)`: همه کاربران کلاینت با UID=1000 و GID=1000 کار می‌کنند
+* SubtreeCheck Options:
+    * `no_subtree_check`(Default): بدون بررسی subtree
+    * `subtree_check`: بررسی مسیر فایل
+* Port Security
+    * `secure`(Default): فقط پورت‌های بیشتر از 1024
+    * `insecure`: اجازه همه پورت‌ها
+
+```shell
+# Isntall
+sudo apt-get install nfs-kernel-server nfs-common (server & client)
+
+# After edit /etc/export
+sudo exportfs -ra                        # روش ۱: بارگذاری مجدد
+sudo exportfs -v                         # روش ۲: مشاهده exports فعلی
+sudo systemctl restart nfs-kernel-server # روش ۳: ریستارت سرویس
+
+
+# Show Detail
+showmount -e           # show all exports
+showmount -e 127.0.0.1 # show one clients
+exportfs -v            # view details
+mountstats             # show data from /proc/self/mountstats
+nfsiostat              # show data from /proc/self/mountstats
+nfsstat                # detail from [/proc/net/] and [rpc/nfsd] and [/proc/net/rpc/nfs] and [/proc/mounts]
+```
+
+## 13.1. 🅱️ mount(Client)
+
+```shell
+sudo mount -t nfs <IP_SERVER_SOHO>:/Pool1/FF1_secure /mnt/ff1_secure
+```
+
+## 13.1. 🅱️ Permanent mount(Client)
+
+```shell
+cat /etc/fstab:
+#             <IP_SERVER_SOHO>:/Pool1/FF1_secure  /mnt/ff1_secure  nfs  defaults,_netdev  0  0
+#             sudo mount -a           
+df -h
+sudo mount -a
+```
 
 # 14. 🅰️[NTP(Network Time Protocol)](https://docs.redhat.com/En/Documentation/Red_Hat_Enterprise_Linux/7/Html/System_Administrators_Guide/Ch-Configuring_Ntp_Using_Ntpd#S2-Ntpd_Useful-Websites)
 
@@ -1672,11 +1667,11 @@ ifconfig eth0 hw ether AA:BB:CC:DD:EE:FF #MacSpoofing or تغییر مک آدر�
 * nmap -sV -n [target] سرویس‌های درحال اجرا
 * nmap -F [target] #Perform a Fast Scan
 * nmap -p [port(s)] [target] #Scan Specific Ports
-  * nmap -p 21-25,80,139,8080 192.168.1.1
+    * nmap -p 21-25,80,139,8080 192.168.1.1
 * nmap -p [portName(s)] [target] #Scan Ports by Name
-  * nmap -p ftp,http* 192.168.0.1
+    * nmap -p ftp,http* 192.168.0.1
 * nmap -sU -sT -p U: [ports],T:[ports] [target] #Scan Ports by Protocol
-  * nmap -sU -sT -p U:53,111,137,T:21- 25,80,139,8080 192.168.0.1
+    * nmap -sU -sT -p U:53,111,137,T:21- 25,80,139,8080 192.168.0.1
 * nmap -p ‘*’ [target] #Scan All Ports
 * nmap –top-ports [number] [target] #Scan Top Ports
 * nmap -r [target] #Perform a Sequential Port Scan
