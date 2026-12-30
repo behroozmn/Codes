@@ -186,6 +186,22 @@ def home_view(request):
     return HttpResponse(html)
 ```
 
+
+```python
+#############
+## Sample1 ##
+#############
+
+# urls.py
+urlpatterns = [path('<day>', views.dynamic_days)
+
+# Views.py
+
+
+def dynamic_days(reqeust, day):
+    return HttpResponse(f'day is: {day}')
+```
+
 ## 1.3. 🅱️HttpResponse+template(context)
 
 * نمایش صفحه با استفاده از فایل تمپلیت (.html) و پردازش دستی آن در پایتون
