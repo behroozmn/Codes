@@ -724,6 +724,7 @@ cat /etc/export
     * `no_root_squash`: حفظ دسترسی root
         * کاربر root در کلاینت به عنوان root در سرور کار می‌کند (بدون تبدیل)
         * هرگز از `no_root_squash` استفاده نکنید مگر در محیط‌های کاملاً ایزوله و قابل اعتماد
+        * برای تخصیص فضا به ESX این گزینه باید فعال باشد. یعنی باید به سرور لینوکس بگوییم که اجازه دهد ESXi با دسترسی root کامل روی این پوشه کار کند.
         * مثال
             * server:                     `ls -la /data`                                                ---> `drwxr-xr-x 2 root root 4096 Dec 22 10:00 /data`
             * client with no_root_squash: `sudo touch /mnt/nfs/testfile` --> `ls -la /mnt/nfs/testfile` ---> `-rw-r--r-- 1 root root 0 Dec 22 10:05 /mnt/nfs/testfile`
@@ -743,89 +744,74 @@ cat /etc/export
         * Default: 65534 (nogroup)
         * اختصاص یک GID به همه گروه‌های کلاینت‌های anonymous و زمانی استفاده می‌شود که بخواهیم همه کلاینت‌ها تحت عنوان یک گروه شناسایی شود
     * `/data  192.168.1.0/24(rw,all_squash,anonuid=1000,anongid=1000)`: همه کاربران کلاینت با UID=1000 و GID=1000 کار می‌کنند
-* SubtreeCheck Options:
-    * `no_subtree_check`(Default): بدون بررسی subtree
+* SubtreeCheck Options: بررسی مسیر کامل فایل برای اطمینان از قرار داشتن در مسیر اشتراک‌گذاری
+    * `no_subtree_check`(Default): فقط inode را بررسی می‌کند (بدون چک مسیر)
         * وفتی کلاینت یک فایل را باز می‌کند آنگاه فقط inode را بررسی می‌کند (بدون چک مسیرکامل)
-        * سناریو:
-          ```shell
-          # Server:
-          /data  192.168.1.0/24(rw,no_subtree_check)
-          
-          # structure
-          /data/
-          # ├── file1.txt
-          # └── subdir/
-          #     └── file2.txt
-          
-          # Client:
-          cat /mnt/nfs/subdir/file2.txt
-
-          # Server NFS:
-          # Step1: get inode from file2.txt
-          # step2: check:  inode is  in export filesystem
-          # step3: Grant or drop access  
-          ```
-    * `subtree_check`: بررسی مسیر فایل
+        * مشکل امنیتی دارد
+            * اگر ادمین اشتباهی از یک فایل سیستمی مهم مثلا passwd در مسیر اشتراک‌گذاری hardlink ایجاد کند آنگاه فایل قابل رویت است
+            * فایل موجود در اشتراک را که توسط کلایت به درستی درحال رویت است را اگر در سرور به خارج از مسیر اشتراک گذاری منتقل نماییم آنگاه هنوز کلاینت می‌تواند ببیند
+        * موارد استفاده
+            * فایل‌ها زیاد rename یا move می‌شوند
+            * عملکرد مهم‌تر از امنیت است
+            * محیط کنترل شده و قابل اعتماد
+            * در ورژن NFSv3 به بالا از این مورد بعنوان Default استفاده شده است
+            * سرعت خیلی مهم است زیرا مسیر چک نمیشود
+        * مثال۱:اگر کلاینت در سمت خودش فایل اشتراک شده را باز کند وتغییر دهد و در همان زمان فایل باز شده در کلاینت، توسط سرور rename شود آنگاه کلاینت اگر فایل را ذخیره کند خطا نمی‌گیرد و فایل ذخیره می‌شود چون فقط inode بررسی می‌شود ونه مسیر کامل فایل و inode تغییر نکرده
+        * مثال۲:فایلی که توسط کلاینت قابلیت خواندن داشته باشد رو اگر در سرور به خارج از میسر اشتراک‌گذاری منتقل کنیم آنگاه قابل دسترس است(میشکل امنیتی دارد)
+        * اگر فایلی در سرور به حالت hardlink وجود داشته باشد آنگاه درکلاینت دسترسی خواهد داشت زیرا inode یکسان است
+    * `subtree_check`: مسیر کامل فایل را بررسی می‌کند
         * وقتی کلاینت یک فایل را باز می‌کند، سرور NFS باید بررسی کند که آیا این فایل واقعاً در دایرکتوری export شده قرار دارد یا نه پس مسیر کامل فایل را بررسی می‌کند
         * امنیت بالاتر:اطمینان از اینکه فایل واقعاً در export است
+        * استفاده از subtree_check برای دایرکتوری‌های حساس
         * جلوگیری از دسترسی غیرمجاز زیرا مثلا اگر فایل move شود، دسترسی قطع می‌شود
+        * موارد استفاده
+            * امنیت مهم‌تر از عملکرد است
+            * فایل‌ها به ندرت move یا rename می‌شوند
+            * محیط‌ها untrusted
+            * نیاز به اطمینان از عدم دسترسی به فایل از خارج از مسیر اشتراک‌گذاری
         * هر بار که کلاینت به یک فایل دسترسی پیدا می‌کند، سرور
             1. مسیر کامل فایل را می‌گیرد
             2. بررسی می‌کند که آیا این مسیر واقعاً زیر /data (دایرکتوری export شده) است
             3. اگر بله، اجازه دسترسی می‌دهد
             4. اگر خیر، دسترسی را رد می‌کند
-        * سناریو:
-          ```shell
-          # Server:
-          /data  192.168.1.0/24(rw,subtree_check)
-          
-          # structure
-          /data/
-          # ├── file1.txt
-          # └── subdir/
-          #     └── file2.txt
-          
-          # Client:
-          cat /mnt/nfs/subdir/file2.txt
-          
-          # Server NFS:
-          # Step1: check FullFileName /data/subdir/file2.txt
-          # step2: check: /data/subdir/file2.txt is from /data 
-          # step3: Grant or drop access 
-          ```
-        
+        * مثال۱:اگر کلاینت در سمت خودش فایل اشتراک شده را باز کند وتغییر دهد و در همان زمان فایل باز شده در کلاینت، توسط سرور rename شود آنگاه کلاینت اگر فایل را ذخیره کند خطا میگیرد
+        * مثال۲:فایلی که توسط کلاینت قابلیت خواندن داشته باشد رو اگر در سرور به خارج از میسر اشتراک‌گذاری منتقل کنیم آنگاه دیگرقابل دسترس نیست
+        * مثال۳:اگر فایلی درسرور به حالت hardlink وجود داشته باشد در کلاینت دسترسی نخواهد بود زیرا مسیر آن فایل جای دیگری است
 * Port Security
     * `secure`(Default): فقط پورت‌های بیشتر از 1024
     * `insecure`: اجازه همه پورت‌ها
+      * اجازه ارسال درخواست از پورت‌های بالای ۱۰۲۴ را می‌دهد.
 
 ```shell
 # Isntall
 sudo apt-get install nfs-kernel-server nfs-common (server & client)
 
 # After edit /etc/export
-sudo exportfs -ra                        # روش ۱: بارگذاری مجدد
+sudo exportfs -ra                        # روش ۱: بارگذاری مجدد بعد از هر تغییر
 sudo exportfs -v                         # روش ۲: مشاهده exports فعلی
 sudo systemctl restart nfs-kernel-server # روش ۳: ریستارت سرویس
 
 
 # Show Detail
-showmount -e           # show all exports
-showmount -e 127.0.0.1 # show one clients
-exportfs -v            # view details
-mountstats             # show data from /proc/self/mountstats
-nfsiostat              # show data from /proc/self/mountstats
-nfsstat                # detail from [/proc/net/] and [rpc/nfsd] and [/proc/net/rpc/nfs] and [/proc/mounts]
+showmount -e              # show all exports
+showmount -e 127.0.0.1    # show one clients
+showmount -a localhost    # دیدن تمام کلاینت‌های متصل به اشتراک‌گذاری‌ها
+exportfs -v               # view details
+mountstats                # show data from /proc/self/mountstats
+nfsiostat                 # show data from /proc/self/mountstats
+nfsstat                   # detail
+nfsstat -s                # detail from SERVER
+nfsstat -c                # detail from CLIENT
+cat /proc/net/rpc/nfsd    # list Connections from /proc
+lsof +D /srv/nfs_share1   # دیدن فایل‌های باز در مسیر
+fuser -vm /srv/sharepoint 
 ```
 
-## 13.1. 🅱️ mount(Client)
+## 13.1. 🅱️ Client
 
 ```shell
 sudo mount -t nfs <IP_SERVER_SOHO>:/Pool1/FF1_secure /mnt/ff1_secure
-```
-
-## 13.1. 🅱️ Permanent mount(Client)
-
-```shell
+# or
 cat /etc/fstab:
 #             <IP_SERVER_SOHO>:/Pool1/FF1_secure  /mnt/ff1_secure  nfs  defaults,_netdev  0  0
 #             sudo mount -a           
